@@ -25,8 +25,8 @@ const TextField: FC<Props> = (props) => {
     const register = methods
         ? methods.register(props.name, { required: props.required })
         : {}
-    const errorMessage: string | undefined =
-        methods?.formState.errors[props.name]?.message
+    const fieldError = methods?.formState.errors[props.name]?.message
+    const errorMessage = typeof fieldError === 'string' ? fieldError : undefined
 
     return (
         <div

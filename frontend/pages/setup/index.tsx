@@ -17,7 +17,7 @@ const setupSchema = yup
         password: yup.string().required(),
         confirmPassword: yup
             .string()
-            .oneOf([yup.ref('password'), null], 'Passwords must match'),
+            .oneOf([yup.ref('password')], 'Passwords must match'),
     })
     .required()
 
@@ -25,7 +25,7 @@ const Setup = () => {
     const AppContext = useAppContext()
     const AuthContext = useAuthContext()
     const Router = useRouter()
-    const methods = useForm({ resolver: yupResolver(setupSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(setupSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         const attrs = {
@@ -54,8 +54,8 @@ const Setup = () => {
                     <div className="grow-0 shrink-1 md:shrink-0 basis-auto xl:w-6/12 lg:w-6/12 md:w-9/12 mb-12 md:mb-0">
                         <Image
                             src="/images/login-background.webp"
-                            width="700px"
-                            height="500px"
+                            width={700}
+                            height={500}
                             alt="login-background"
                         />
                     </div>

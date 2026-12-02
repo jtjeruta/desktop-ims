@@ -14,7 +14,7 @@ const addWarehouseSchema = yup
 const AddEditWarehouseDialog: FC = () => {
     const AppContext = useAppContext()
     const WarehouseContext = useWarehouseContext()
-    const methods = useForm({ resolver: yupResolver(addWarehouseSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addWarehouseSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         const selectedId = WarehouseContext.selectedWarehouse?.id

@@ -187,7 +187,7 @@ describe('Forgot password', () => {
             .post('/api/v1/auth/forgot-password')
             .send({
                 email: testdata.admin1.email,
-                code: 'b4d72cb6-b13a-4f19-8b26-b9abe3b7aee0',
+                code: process.env.FORGOT_PASSWORD_CODE,
             })
 
         expect(res.statusCode).to.equal(200)

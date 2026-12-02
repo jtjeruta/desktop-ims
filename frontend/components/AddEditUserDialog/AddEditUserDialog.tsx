@@ -21,7 +21,7 @@ const addEditUserSchema = yup
 const AddEditUserDialog: FC = () => {
     const AppContext = useAppContext()
     const UserContext = useUserContext()
-    const methods = useForm({ resolver: yupResolver(addEditUserSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addEditUserSchema) })
 
     useLayoutEffect(() => {
         methods.setValue('email', UserContext.userToEdit?.email)

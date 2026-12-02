@@ -1,4 +1,4 @@
-import { FC, useLayoutEffect, useState } from 'react'
+import { FC, ReactNode, useLayoutEffect, useState } from 'react'
 import clsx from 'clsx'
 import { FaSort, FaSortDown, FaSortUp } from 'react-icons/fa'
 import { compare } from '../../utils'
@@ -7,7 +7,7 @@ import { ITEMS_PER_TABLE } from '../../constants'
 
 type SortFunction = (a: Row, b: Row) => number
 
-// eslint-disable-next-line
+ 
 type Row = Record<string, any>
 type Column = {
     title: string
@@ -19,7 +19,7 @@ type Column = {
           key: string
       }
     | {
-          format: (item: Row) => number | string | JSX.Element
+          format: (item: Row) => ReactNode
       }
 )
 

@@ -1,12 +1,12 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { ReceivableModel } = require('../schemas/receivable-schema')
 
 module.exports.createReceivable = async (data, session = null) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const receivable = new ReceivableModel(doc)
@@ -39,7 +39,7 @@ module.exports.listReceivables = async (query = {}, session = null) => {
 module.exports.updateReceivable = async (id, data, session) => {
     const doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     try {

@@ -1,4 +1,4 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const crypto = require('crypto')
 const { getMongoError } = require('../lib/mongo-errors')
 const { ProductModel } = require('../schemas/product-schema')
@@ -6,8 +6,8 @@ const { ProductModel } = require('../schemas/product-schema')
 module.exports.createProduct = async (data, session) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const product = new ProductModel(doc)
@@ -70,7 +70,7 @@ module.exports.getProduct = async (query, session = null) => {
 module.exports.updateProduct = async (id, data, session = null) => {
     const doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     try {
@@ -95,7 +95,7 @@ module.exports.deleteProducts = async (query = {}) => {
         await ProductModel.deleteMany(query)
         return [200]
     } catch (err) {
-        console.error('Failed to delete products: ', error)
+        console.error('Failed to delete products: ', err)
         return getMongoError(err)
     }
 }

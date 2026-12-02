@@ -1,5 +1,5 @@
 const { faker } = require('@faker-js/faker')
-const moment = require('moment')
+const dayjs = require('../src/lib/dayjs')
 const { dbConnect } = require('../src/lib/db')
 const PurchaseOrdersModule = require('../src/modules/purchase-orders-module')
 const ProductsModule = require('../src/modules/products-module')
@@ -23,14 +23,14 @@ async function up() {
     const purchaseOrders = Array.from({ length: 100 }, () => {
         const orderProducts = getRandomSubset(
             products[1],
-            faker.datatype.number({ min: 1, max: 5 })
+            faker.number.int({ min: 1, max: 5 })
         ).map((product) => {
-            const qty = faker.datatype.number({ min: 1, max: 20 })
+            const qty = faker.number.int({ min: 1, max: 20 })
             const itemPrice = product.costPrice
             const variant = getRandomElement(product.variants)
 
             return {
-                id: faker.datatype.uuid(),
+                id: faker.string.uuid(),
                 product: product._id,
                 quantity: qty,
                 itemPrice,
@@ -53,8 +53,8 @@ async function up() {
             vendor: getRandomElement(vendors[1])._id,
             total,
             remarks: faker.lorem.sentence(),
-            orderDate: moment(faker.date.past()).unix(),
-            invoiceNumber: faker.datatype.number(100000),
+            orderDate: dayjs(faker.date.past()).unix(),
+            invoiceNumber: faker.number.int({ max: 100000 }),
         }
     })
 

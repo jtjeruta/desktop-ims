@@ -43,12 +43,17 @@ module.exports.listUsers = async (req, res) => {
     return res.status(200).json({ users })
 }
 
+const USER_FIELDS = ['email', 'username', 'firstName', 'lastName', 'role']
+
 module.exports.updateUser = async (req, res) => {
     const { userId } = req.params
-    const updateDoc = req.body
+    const updateDoc = USER_FIELDS.reduce((acc, key) => {
+        if (req.body[key] !== undefined) acc[key] = req.body[key]
+        return acc
+    }, {})
 
     const query = {
-        _id: { $ne: ObjectId(userId) },
+        _id: { $ne: new ObjectId(userId) },
         $or: [{ email: updateDoc.email }, { username: updateDoc.username }],
     }
 
@@ -84,11 +89,12 @@ module.exports.changePassword = async (req, res) => {
                 password: 'Password must be at least 8 characters long.',
             },
         })
-    const encryptedPassword = await bcrypt.hash(password || '', 10)
+    const encryptedPassword = await bcrypt.hash(password, 10)
     const [status, data] = await UsersModule.updateUser(userId, {
         password: encryptedPassword,
     })
-    return res.status(status).json(data)
+    if (status !== 200) return res.status(status).json(data)
+    return res.status(200).json({ user: UserView(data) })
 }
 
 module.exports.archiveUser = async (req, res) => {

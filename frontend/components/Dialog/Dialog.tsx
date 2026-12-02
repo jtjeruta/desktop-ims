@@ -1,4 +1,4 @@
-import { FC, useCallback } from 'react'
+import { FC, ReactNode, useCallback } from 'react'
 import clsx from 'clsx'
 import { FaTimes } from 'react-icons/fa'
 import Button from '../Button/Button'
@@ -8,7 +8,7 @@ type Props = {
     title: string
     open: boolean
     onClose?: () => void
-    content: string | JSX.Element[] | JSX.Element
+    content: ReactNode
     showCancelButton?: boolean
     showCloseButton?: boolean
     showSaveButton?: boolean

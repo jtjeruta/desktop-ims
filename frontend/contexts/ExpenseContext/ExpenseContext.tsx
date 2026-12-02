@@ -1,10 +1,10 @@
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import React, { useMemo, useState } from 'react'
 import * as ExpensesAPI from '../../apis/ExpenseAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const ExpenseContext = React.createContext<Types.Context | any>({})
 
 const ExpenseContextProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -17,7 +17,7 @@ const ExpenseContextProvider: React.FC<{ children: React.ReactNode }> = ({
     const [draftExpense, setDraftExpense] = useState<Types.AddEditExpenseDoc>({
         name: '',
         description: '',
-        date: moment().unix(),
+        date: dayjs().unix(),
         amount: 0,
     })
 

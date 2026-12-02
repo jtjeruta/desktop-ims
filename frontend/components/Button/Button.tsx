@@ -12,7 +12,7 @@ type Props = {
     color?: 'primary' | 'secondary' | 'light'
     disabled?: boolean
     disabledText?: string
-    buttonRef?: RefObject<HTMLButtonElement>
+    buttonRef?: RefObject<HTMLButtonElement | null>
 }
 
 const Button: FC<Props> = (props) => {

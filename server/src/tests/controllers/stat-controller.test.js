@@ -1,6 +1,6 @@
 const { expect } = require('chai')
 const request = require('supertest')
-const moment = require('moment')
+const dayjs = require('../../lib/dayjs')
 
 const setup = require('../setup')
 const app = require('../../app')
@@ -242,7 +242,7 @@ describe('Controller: list product sales reports', () => {
                             },
                         },
                     ],
-                    orderDate: moment().subtract(1, 'minute').unix(),
+                    orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
                 })
             )
@@ -348,7 +348,7 @@ describe('Controller: list product sales reports', () => {
                             },
                         },
                     ],
-                    orderDate: moment().subtract(1, 'minute').unix(),
+                    orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
                 })
             )
@@ -410,7 +410,7 @@ describe('Controller: list product purchases reports', () => {
                             },
                         },
                     ],
-                    orderDate: moment().subtract(1, 'minute').unix(),
+                    orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
                     vendor: data.vendor1._id,
                 })
@@ -506,7 +506,7 @@ describe('Controller: list product purchases reports', () => {
                             },
                         },
                     ],
-                    orderDate: moment().subtract(1, 'minute').unix(),
+                    orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
                     vendor: data.vendor1._id,
                 })

@@ -11,6 +11,11 @@ module.exports.backupDB = async (req, res) => {
 }
 
 module.exports.restoreDB = async (req, res) => {
-    const [status, data] = await backupModule.restore(req.body.key)
+    const key = req.body.key
+    if (typeof key !== 'string' || !key || key.includes('..') || key.startsWith('/')) {
+        return res.status(400).json({ message: 'Invalid backup key.' })
+    }
+
+    const [status, data] = await backupModule.restore(key)
     return res.status(status).json(data)
 }

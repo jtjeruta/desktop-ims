@@ -1,7 +1,7 @@
 const { expect, use } = require('chai')
 const request = require('supertest')
 const deepEqualInAnyOrder = require('deep-equal-in-any-order')
-const moment = require('moment')
+const dayjs = require('../../lib/dayjs')
 
 const setup = require('../setup')
 const app = require('../../app')
@@ -45,7 +45,7 @@ describe('Controller: List purchase orders', () => {
                 },
             ],
             vendor: vendor._id,
-            orderDate: moment().unix(),
+            orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-1',
         })
 
@@ -64,7 +64,7 @@ describe('Controller: List purchase orders', () => {
                 },
             ],
             vendor: vendor._id,
-            orderDate: moment().unix(),
+            orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-2',
         })
     })
@@ -141,7 +141,7 @@ describe('Controller: Get purchase order', () => {
                     },
                 ],
                 vendor: vendor._id,
-                orderDate: moment().unix(),
+                orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
         )[1]
@@ -226,7 +226,7 @@ describe('Controller: Create purchase order', () => {
                         warehouse,
                     },
                 ],
-                orderDate: moment().unix(),
+                orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
             .set('Authorization', token)
@@ -323,7 +323,7 @@ describe('Controller: Update purchase order', () => {
                     },
                 ],
                 vendor: vendor._id,
-                orderDate: moment().unix(),
+                orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
         )[1]
@@ -351,7 +351,7 @@ describe('Controller: Update purchase order', () => {
                         },
                     },
                 ],
-                orderDate: moment().unix(),
+                orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
             .set('Authorization', token)
@@ -449,7 +449,7 @@ describe('Controller: Delete purchase order', () => {
                     },
                 ],
                 vendor: vendor._id,
-                orderDate: moment().unix(),
+                orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
         )[1]

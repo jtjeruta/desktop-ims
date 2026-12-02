@@ -1,6 +1,6 @@
 import { FC, useLayoutEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import Card from '../Card/Card'
 import { formatCurrency } from '../../utils'
 import Button from '../Button/Button'
@@ -24,7 +24,7 @@ const OrderSummary: FC<Props> = (props) => {
     // set on change
     useLayoutEffect(() => {
         const subscription = methods.watch((data) => {
-            const date = moment(data.date, 'YYYY-MM-DD').unix()
+            const date = dayjs(data.date, 'YYYY-MM-DD').unix()
             props.onChange(date, data.invoiceNumber)
         })
         return () => subscription.unsubscribe()
@@ -34,7 +34,7 @@ const OrderSummary: FC<Props> = (props) => {
     useLayoutEffect(() => {
         if (props.orderDate && props.orderDate !== methods.getValues('date')) {
             const currentDate = props.orderDate * 1000
-            methods.setValue('date', moment(currentDate).format('YYYY-MM-DD'))
+            methods.setValue('date', dayjs(currentDate).format('YYYY-MM-DD'))
         }
 
         if (props.invoiceNumber != methods.getValues('invoiceNumber')) {

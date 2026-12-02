@@ -1,7 +1,7 @@
 import { FC, useLayoutEffect } from 'react'
 import { FieldValues, FormProvider, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import * as yup from 'yup'
 import { useAppContext } from '../../contexts/AppContext/AppContext'
 import Dialog from '../Dialog/Dialog'
@@ -21,7 +21,7 @@ const addExpenseSchema = yup
 const AddEditExpenseDialog: FC = () => {
     const AppContext = useAppContext()
     const ExpenseContext = useExpenseContext()
-    const methods = useForm({ resolver: yupResolver(addExpenseSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addExpenseSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         const selectedId = ExpenseContext.selectedExpense?.id
@@ -30,7 +30,7 @@ const AddEditExpenseDialog: FC = () => {
             name: data.name as string,
             description: data.description as string,
             amount: data.amount as number,
-            date: moment(data.date as Date).unix(),
+            date: dayjs(data.date as Date).unix(),
         }
 
         const response = await (selectedId
@@ -65,12 +65,12 @@ const AddEditExpenseDialog: FC = () => {
 
     useLayoutEffect(() => {
         const currentDate =
-            ExpenseContext.selectedExpense?.date ?? moment().unix()
+            ExpenseContext.selectedExpense?.date ?? dayjs().unix()
         methods.setValue('name', ExpenseContext.selectedExpense?.name ?? '')
         methods.setValue('amount', ExpenseContext.selectedExpense?.amount ?? 0)
         methods.setValue(
             'date',
-            moment(currentDate * 1000).format('YYYY-MM-DD')
+            dayjs(currentDate * 1000).format('YYYY-MM-DD')
         )
         methods.setValue(
             'description',

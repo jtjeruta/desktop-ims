@@ -1,20 +1,31 @@
+const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const AuthModule = require('../modules/auth-module')
 const UsersModule = require('../modules/users-module')
 const { UserView } = require('../views/user-view')
 
+const safeEqual = (left, right) => {
+    const leftBuffer = Buffer.from(String(left))
+    const rightBuffer = Buffer.from(String(right))
+    if (leftBuffer.length !== rightBuffer.length) return false
+    return crypto.timingSafeEqual(leftBuffer, rightBuffer)
+}
+
+const activeUser = (response) =>
+    response[0] === 200 && response[1] && response[1].archived !== true
+
 module.exports.login = async (req, res) => {
     const { email, password } = req.body
+
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ message: 'Wrong username or password.' })
+    }
 
     const getUserResponse = await UsersModule.getUser({
         $or: [{ email }, { username: email }],
     })
 
-    if (getUserResponse[0] !== 200) {
-        return res.status(getUserResponse[0]).json(getUserResponse[1])
-    }
-
-    if (!getUserResponse[1]) {
+    if (!activeUser(getUserResponse)) {
         return res.status(400).json({ message: 'Wrong username or password.' })
     }
 
@@ -34,6 +45,10 @@ module.exports.login = async (req, res) => {
 module.exports.verifyToken = async (req, res) => {
     const { token } = req.body
 
+    if (typeof token !== 'string') {
+        return res.status(403).json({ message: 'Token failed to be verified.' })
+    }
+
     const verifyTokenResponse = AuthModule.verifyToken(token)
 
     if (!verifyTokenResponse[0]) {
@@ -46,6 +61,10 @@ module.exports.verifyToken = async (req, res) => {
 
     if (getUserResponse[0] !== 200) {
         return res.status(getUserResponse[0]).json(getUserResponse[1])
+    }
+
+    if (getUserResponse[1].archived === true) {
+        return res.status(403).json({ message: 'Token failed to be verified.' })
     }
 
     return res.status(200).json({ user: UserView(getUserResponse[1]) })
@@ -61,7 +80,7 @@ module.exports.isAuthenticated = async (req, res, next) => {
 
     const userResponse = await UsersModule.getUserById(tokenResponse[1].id)
 
-    if (!userResponse[0]) {
+    if (!activeUser(userResponse)) {
         return res.status(401).json({ message: 'Unauthorized.' })
     }
 
@@ -79,7 +98,7 @@ module.exports.isAdmin = async (req, res, next) => {
 
     const userResponse = await UsersModule.getUserById(tokenResponse[1].id)
 
-    if (!userResponse[0] || userResponse[1].role !== 'admin') {
+    if (!activeUser(userResponse) || userResponse[1].role !== 'admin') {
         return res.status(401).json({ message: 'Unauthorized.' })
     }
 
@@ -102,7 +121,7 @@ module.exports.setup = async (req, res) => {
     return res.status(201).json({ user: UserView(data), token })
 }
 
-module.exports.needsSetup = async (req, res, next) => {
+module.exports.needsSetup = async (req, res) => {
     const userRes = await UsersModule.getUser({})
     if (![404, 200].includes(userRes[0]))
         return res.status(userRes[0]).json(userRes[1])
@@ -110,11 +129,20 @@ module.exports.needsSetup = async (req, res, next) => {
 }
 
 module.exports.forgotPassword = async (req, res) => {
-    // hacky way of handling forgotten password since app is offline only
     const { email, code } = req.body
-    const currentCode = 'b4d72cb6-b13a-4f19-8b26-b9abe3b7aee0'
+    const currentCode = process.env.FORGOT_PASSWORD_CODE
 
-    if (code !== currentCode) {
+    if (!currentCode) {
+        return res
+            .status(500)
+            .json({ message: 'Password reset is not configured.' })
+    }
+
+    if (
+        typeof email !== 'string' ||
+        typeof code !== 'string' ||
+        !safeEqual(code, currentCode)
+    ) {
         return res.status(400).json({ message: 'Invalid code.' })
     }
 
@@ -122,8 +150,8 @@ module.exports.forgotPassword = async (req, res) => {
         $or: [{ email }, { username: email }],
     })
 
-    if (getUserResponse[0] !== 200) {
-        return res.status(getUserResponse[0]).json(getUserResponse[1])
+    if (!activeUser(getUserResponse)) {
+        return res.status(400).json({ message: 'Invalid code.' })
     }
 
     const token = AuthModule.generateAccessToken(getUserResponse[1])

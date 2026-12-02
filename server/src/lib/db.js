@@ -4,10 +4,7 @@ const MONGO_CONNECTION_STRING =
     process.env.MONGO_CONNECTION_STRING || 'mongodb://mongo1:30001/ims'
 
 async function dbConnect() {
-    await mongoose.connect(MONGO_CONNECTION_STRING, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-    })
+    await mongoose.connect(MONGO_CONNECTION_STRING)
 
     const db = mongoose.connection
 

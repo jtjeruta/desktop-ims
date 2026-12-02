@@ -1,7 +1,7 @@
 import { FC, useLayoutEffect } from 'react'
 import { FieldValues, FormProvider, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import * as yup from 'yup'
 import { useAppContext } from '../../contexts/AppContext/AppContext'
 import Dialog from '../Dialog/Dialog'
@@ -21,7 +21,7 @@ const addReceivableSchema = yup
 const AddEditReceivableDialog: FC = () => {
     const AppContext = useAppContext()
     const ReceivableContext = useReceivableContext()
-    const methods = useForm({ resolver: yupResolver(addReceivableSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addReceivableSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         const selectedId = ReceivableContext.selectedReceivable?.id
@@ -30,7 +30,7 @@ const AddEditReceivableDialog: FC = () => {
             name: data.name as string,
             description: data.description as string,
             amount: data.amount as number,
-            date: moment(data.date as Date).unix(),
+            date: dayjs(data.date as Date).unix(),
         }
 
         const response = await (selectedId
@@ -65,12 +65,12 @@ const AddEditReceivableDialog: FC = () => {
 
     useLayoutEffect(() => {
         const currentDate =
-            ReceivableContext.selectedReceivable?.date ?? moment().unix()
+            ReceivableContext.selectedReceivable?.date ?? dayjs().unix()
         methods.setValue('name', ReceivableContext.selectedReceivable?.name ?? '')
         methods.setValue('amount', ReceivableContext.selectedReceivable?.amount ?? 0)
         methods.setValue(
             'date',
-            moment(currentDate * 1000).format('YYYY-MM-DD')
+            dayjs(currentDate * 1000).format('YYYY-MM-DD')
         )
         methods.setValue(
             'description',

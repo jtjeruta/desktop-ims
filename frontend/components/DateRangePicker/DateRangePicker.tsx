@@ -1,6 +1,6 @@
 import { FC, useLayoutEffect, useState } from 'react'
 import clsx from 'clsx'
-import moment, { Moment } from 'moment'
+import dayjs, { Dayjs } from '../../lib/dayjs'
 import { useAppContext } from '../../contexts/AppContext/AppContext'
 import { FaArrowRight, FaCalendar } from 'react-icons/fa'
 import DatePicker from 'react-datepicker'
@@ -28,40 +28,40 @@ const Root = styled.div`
 `
 const ranges = {
     Today: {
-        start: moment().startOf('day'),
-        end: moment().endOf('day'),
+        start: dayjs().startOf('day'),
+        end: dayjs().endOf('day'),
     },
     Yesterday: {
-        start: moment().subtract(1, 'day').startOf('day'),
-        end: moment().subtract(1, 'day').endOf('day'),
+        start: dayjs().subtract(1, 'day').startOf('day'),
+        end: dayjs().subtract(1, 'day').endOf('day'),
     },
     'Last 7 Days': {
-        start: moment().subtract(6, 'day').startOf('day'),
-        end: moment().endOf('day'),
+        start: dayjs().subtract(6, 'day').startOf('day'),
+        end: dayjs().endOf('day'),
     },
     'Last 30 Days': {
-        start: moment().subtract(29, 'day').startOf('day'),
-        end: moment().endOf('day'),
+        start: dayjs().subtract(29, 'day').startOf('day'),
+        end: dayjs().endOf('day'),
     },
     'Last 60 Days': {
-        start: moment().subtract(59, 'day').startOf('day'),
-        end: moment().endOf('day'),
+        start: dayjs().subtract(59, 'day').startOf('day'),
+        end: dayjs().endOf('day'),
     },
     'This Month': {
-        start: moment().startOf('month'),
-        end: moment().endOf('day'),
+        start: dayjs().startOf('month'),
+        end: dayjs().endOf('day'),
     },
     'Last Month': {
-        start: moment().subtract(1, 'month').startOf('month'),
-        end: moment().subtract(1, 'month').endOf('month'),
+        start: dayjs().subtract(1, 'month').startOf('month'),
+        end: dayjs().subtract(1, 'month').endOf('month'),
     },
     'Last 2 Months': {
-        start: moment().subtract(2, 'month').startOf('month'),
-        end: moment().endOf('day'),
+        start: dayjs().subtract(2, 'month').startOf('month'),
+        end: dayjs().endOf('day'),
     },
     'This year': {
-        start: moment().startOf('year'),
-        end: moment().endOf('day'),
+        start: dayjs().startOf('year'),
+        end: dayjs().endOf('day'),
     },
 }
 
@@ -74,15 +74,16 @@ type Props = {
 
 const DateRangePicker: FC<Props> = (props) => {
     const AppContext = useAppContext()
-    const [startDate, setStartDate] = useState<Moment>(
-        moment(props.defaultStartDate * 1000)
+    const [startDate, setStartDate] = useState<Dayjs>(
+        dayjs(props.defaultStartDate * 1000)
     )
-    const [endDate, setEndDate] = useState<Moment>(
-        moment(props.defaultEndDate * 1000)
+    const [endDate, setEndDate] = useState<Dayjs>(
+        dayjs(props.defaultEndDate * 1000)
     )
-    const handleOnChange = (target: 'start' | 'end') => (date: Date) => {
-        target === 'start' && setStartDate(moment(date).startOf('day'))
-        target === 'end' && setEndDate(moment(date).endOf('day'))
+    const handleOnChange = (target: 'start' | 'end') => (date: Date | null) => {
+        if (!date) return
+        target === 'start' && setStartDate(dayjs(date).startOf('day'))
+        target === 'end' && setEndDate(dayjs(date).endOf('day'))
     }
     const handleRangeSelect = (key: RangeKey) => () => {
         setStartDate(ranges[key].start)

@@ -17,7 +17,7 @@ const addVariantSchema = yup
 const AddVariantDialog: FC = () => {
     const AppContext = useAppContext()
     const ProductContext = useProductContext()
-    const methods = useForm({ resolver: yupResolver(addVariantSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addVariantSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         if (!ProductContext.product) return

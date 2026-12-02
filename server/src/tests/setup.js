@@ -23,7 +23,6 @@ const models = [
 ]
 
 const setup = () => {
-    // eslint-disable-next-line
     beforeEach(async () => {
         await Promise.all(
             models.map(async (model) => {

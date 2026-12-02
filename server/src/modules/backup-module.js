@@ -1,4 +1,4 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { uploadJSONToS3, getObject, listBucketObjects } = require('../lib/s3')
 const { listCustomers, createCustomer } = require('./customers-module')
 const { listExpenses, createExpense } = require('./expenses-module')
@@ -34,7 +34,7 @@ module.exports.backup = async () => {
     const fetchError = data.find(([status]) => status !== 200)
     if (fetchError) return fetchError
 
-    const date = moment().format('YYYY-MM-DD-HH:mm:ss')
+    const date = dayjs().format('YYYY-MM-DD-HH:mm:ss')
     const backupData = data.map(([, data]) => data)
     return uploadJSONToS3(BUCKET, `${NODE_ENV}/backup-${date}.json`, backupData)
 }

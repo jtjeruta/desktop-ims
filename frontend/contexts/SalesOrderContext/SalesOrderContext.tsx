@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import * as SalesOrdersAPI from '../../apis/SalesOrderAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const SalesOrderContext = React.createContext<Types.Context | any>({})
 
 const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -20,7 +20,7 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
         customer: null,
         total: 0,
         remarks: null,
-        orderDate: moment().unix(),
+        orderDate: dayjs().unix(),
         invoiceNumber: null,
     })
 

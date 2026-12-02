@@ -1,10 +1,10 @@
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import React, { useMemo, useState } from 'react'
 import * as ReceivablesAPI from '../../apis/ReceivableAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const ReceivableContext = React.createContext<Types.Context | any>({})
 
 const ReceivableContextProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -20,7 +20,7 @@ const ReceivableContextProvider: React.FC<{ children: React.ReactNode }> = ({
         useState<Types.AddEditReceivableDoc>({
             name: '',
             description: '',
-            date: moment().unix(),
+            date: dayjs().unix(),
             amount: 0,
         })
 

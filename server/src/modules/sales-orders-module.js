@@ -1,4 +1,4 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { SalesOrderModel } = require('../schemas/sales-order-schema')
 const ProductsModule = require('../modules/products-module')
@@ -11,8 +11,8 @@ module.exports.createSalesOrder = async (data = {}, session = null) => {
         ...data,
         products,
         total,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const salesOrder = new SalesOrderModel(doc)
@@ -29,7 +29,7 @@ module.exports.createSalesOrder = async (data = {}, session = null) => {
 module.exports.updateSalesOrder = async (id, data, session = null) => {
     let doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     if (doc.products) {

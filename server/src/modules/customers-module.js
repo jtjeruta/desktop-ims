@@ -1,12 +1,12 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { CustomerModel } = require('../schemas/customer-schema')
 
 module.exports.createCustomer = async (data, session = null) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const customer = new CustomerModel(doc)
@@ -35,7 +35,7 @@ module.exports.listCustomers = async (query = {}, session = null) => {
 module.exports.updateCustomer = async (id, data, session) => {
     const doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     try {

@@ -1,12 +1,12 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { WarehouseModel } = require('../schemas/warehouse-schema')
 
 module.exports.createWarehouse = async (data) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const warehouse = new WarehouseModel(doc)
@@ -23,7 +23,7 @@ module.exports.createWarehouse = async (data) => {
 module.exports.updateWarehouse = async (id, data, session = null) => {
     const doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     try {
@@ -45,12 +45,12 @@ module.exports.updateWarehouseProduct = async (
     stock,
     session = null
 ) => {
-    let warehouse = null
+    let warehouse
 
     try {
         warehouse = await WarehouseModel.findById(warehouseId).session(session)
     } catch (err) {
-        console.error('Failed to get warehouse: ', error)
+        console.error('Failed to get warehouse: ', err)
         return getMongoError(err)
     }
 
@@ -73,7 +73,7 @@ module.exports.updateWarehouseProduct = async (
             { new: true, runValidators: true, session }
         )
     } catch (err) {
-        console.error('Failed to update warehouse product: ', error)
+        console.error('Failed to update warehouse product: ', err)
         return getMongoError(err)
     }
 

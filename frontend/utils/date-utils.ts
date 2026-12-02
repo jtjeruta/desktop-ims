@@ -1,4 +1,4 @@
-import moment from 'moment'
+import dayjs from '../lib/dayjs'
 
 export const formatDate = (date: number, showTime?: boolean) =>
-    moment(date * 1000).format(`MMM DD, YYYY ${showTime ? 'hh:mm A' : ''}`)
+    dayjs(date * 1000).format(`MMM DD, YYYY ${showTime ? 'hh:mm A' : ''}`)

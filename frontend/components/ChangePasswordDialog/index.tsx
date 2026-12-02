@@ -20,7 +20,7 @@ const changePasswordSchema = yup
 const ChangePasswordDialog: FC = () => {
     const AppContext = useAppContext()
     const UserContext = useUserContext()
-    const methods = useForm({ resolver: yupResolver(changePasswordSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(changePasswordSchema) })
 
     const onSubmit = async (data: FieldValues) => {
         if (!UserContext.userToEdit) return

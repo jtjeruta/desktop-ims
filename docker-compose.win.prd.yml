@@ -4,6 +4,9 @@ services:
     frontend:
         image: jtjeruta/ims-frontend:latest
         container_name: ims-frontend
+        env_file:
+            - path: .env
+              required: false
         ports:
             - '3000:3000'
         networks:
@@ -13,6 +16,9 @@ services:
     server:
         image: jtjeruta/ims-server:latest
         container_name: ims-server
+        env_file:
+            - path: .env
+              required: false
         environment:
             NODE_ENV: production
         ports:

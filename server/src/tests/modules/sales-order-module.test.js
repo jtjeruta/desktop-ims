@@ -1,5 +1,5 @@
 const { expect } = require('chai')
-const moment = require('moment')
+const dayjs = require('../../lib/dayjs')
 
 const SalesOrdersModule = require('../../modules/sales-orders-module')
 const ProductsModule = require('../../modules/products-module')
@@ -78,7 +78,7 @@ describe('Module: Create Sales Order', () => {
 
     it('Fail: using invalid data', async () => {
         const createdSalesOrder = await SalesOrdersModule.createSalesOrder({
-            orderDate: moment(),
+            orderDate: dayjs(),
         })
 
         expect(createdSalesOrder[0]).to.equal(400)

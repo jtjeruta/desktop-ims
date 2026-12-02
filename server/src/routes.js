@@ -1,4 +1,5 @@
 const express = require('express')
+const rateLimit = require('express-rate-limit')
 const AuthController = require('./controllers/auth-controller')
 const UserController = require('./controllers/user-controller')
 const ProductController = require('./controllers/product-controller')
@@ -18,15 +19,28 @@ const { isAdmin, isAuthenticated } = AuthController
 
 const router = express.Router()
 
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.NODE_ENV === 'test',
+    message: { message: 'Too many attempts. Try again later.' },
+})
+
 // health check
 router.get('/api/v1/tasks/health-check', TaskController.healthCheck)
 
 // auth
-router.post('/api/v1/auth/login', AuthController.login)
+router.post('/api/v1/auth/login', authLimiter, AuthController.login)
 router.post('/api/v1/auth/verify-token', AuthController.verifyToken)
 router.post('/api/v1/auth/setup', AuthController.setup)
 router.get('/api/v1/auth/needs-setup', AuthController.needsSetup)
-router.post('/api/v1/auth/forgot-password', AuthController.forgotPassword)
+router.post(
+    '/api/v1/auth/forgot-password',
+    authLimiter,
+    AuthController.forgotPassword
+)
 
 // backups
 router.get('/api/v1/backups', isAdmin, BackupController.listBackups)

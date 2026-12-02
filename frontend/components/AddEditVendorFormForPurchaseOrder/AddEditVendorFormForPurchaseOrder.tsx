@@ -26,7 +26,7 @@ type Props = {
 }
 
 const AddEditVendorFormForPurchaseOrder: FC<Props> = (props) => {
-    const methods = useForm({ resolver: yupResolver(vendorSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(vendorSchema) })
     const AppContext = useAppContext()
     const VendorContext = useVendorContext()
 

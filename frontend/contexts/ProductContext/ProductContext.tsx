@@ -4,7 +4,7 @@ import * as VariantsAPI from '../../apis/VariantAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const ProductContext = React.createContext<Types.Context | any>({})
 
 const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({

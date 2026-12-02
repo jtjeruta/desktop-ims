@@ -11,9 +11,9 @@ dbConnect()
 async function up() {
     const customers = Array.from({ length: 10 }, () => ({
         name: faker.company.name(),
-        phone: faker.phone.number('+63 90# ### ####'),
+        phone: faker.helpers.replaceSymbols('+63 90# ### ####'),
         email: faker.internet.email(),
-        address: faker.address.streetAddress(),
+        address: faker.location.streetAddress(),
     }))
 
     const responses = await Promise.all(

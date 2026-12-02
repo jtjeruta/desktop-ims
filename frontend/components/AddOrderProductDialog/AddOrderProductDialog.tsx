@@ -36,7 +36,7 @@ const AddOrderProductDialog: FC<Props> = (props) => {
     const PurOrdContext = usePurchaseOrderContext()
     const SalesOrderContext = useSalesOrderContext()
     const WarehouseContext = useWarehouseContext()
-    const methods = useForm({ resolver: yupResolver(addOrderProductSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(addOrderProductSchema) })
     const productWarehouses =
         props.type === 'sales'
             ? getProductWarehouses(
@@ -231,10 +231,10 @@ const AddOrderProductDialog: FC<Props> = (props) => {
                                             product?.value
                                         )
                                     }
-                                    error={
+                                    error={Boolean(
                                         methods.formState.errors.product
                                             ?.message
-                                    }
+                                    )}
                                     autoFocus
                                 />
                             )}
@@ -297,10 +297,10 @@ const AddOrderProductDialog: FC<Props> = (props) => {
                                             warehouse?.value
                                         )
                                     }
-                                    error={
+                                    error={Boolean(
                                         methods.formState.errors.warehouse
                                             ?.message
-                                    }
+                                    )}
                                     className="grow basis-0"
                                 />
                                 <TextField

@@ -14,7 +14,7 @@ dbConnect()
 
 async function up() {
     const products = Array.from({ length: 200 }, () => ({
-        name: [faker.commerce.productName(), faker.random.numeric(3)].join(
+        name: [faker.commerce.productName(), faker.string.numeric(3)].join(
             ' - '
         ),
         company: faker.company.name(),
@@ -23,9 +23,9 @@ async function up() {
         sellingPrice: faker.finance.amount(100, 200),
         costPrice: faker.finance.amount(10, 100),
         published: faker.datatype.boolean(),
-        sku: faker.datatype.uuid().split('-').pop().toUpperCase(),
-        stock: faker.datatype.number({ min: 1, max: 100 }),
-        reorderPoint: faker.datatype.number({ min: 10, max: 100 }),
+        sku: faker.string.uuid().split('-').pop().toUpperCase(),
+        stock: faker.number.int({ min: 1, max: 100 }),
+        reorderPoint: faker.number.int({ min: 10, max: 100 }),
     }))
 
     const productRes = await Promise.all(
@@ -43,12 +43,12 @@ async function up() {
             product: product[1]._id,
         }
 
-        const numberOfVariants = faker.datatype.number({ min: 1, max: 10 })
+        const numberOfVariants = faker.number.int({ min: 1, max: 10 })
         const uniqueQuantities = new Set()
         const productVariants = Array.from({ length: numberOfVariants }, () => {
-            let quantity = faker.datatype.number({ min: 2, max: 20 })
+            let quantity = faker.number.int({ min: 2, max: 20 })
             while (uniqueQuantities.has(quantity)) {
-                quantity = faker.datatype.number({ min: 2, max: 20 })
+                quantity = faker.number.int({ min: 2, max: 20 })
             }
             uniqueQuantities.add(quantity)
             return {

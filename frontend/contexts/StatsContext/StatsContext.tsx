@@ -1,4 +1,4 @@
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import React, { useMemo, useState } from 'react'
 import * as StatsAPI from '../../apis/StatsAPI'
 import { useAppContext } from '../AppContext/AppContext'
@@ -14,8 +14,8 @@ const StatContextProvider: React.FC<{ children: React.ReactNode }> = ({
         startDate: number
         endDate: number
     }>({
-        startDate: moment().startOf('month').unix(),
-        endDate: moment().endOf('day').unix(),
+        startDate: dayjs().startOf('month').unix(),
+        endDate: dayjs().endOf('day').unix(),
     })
     const [totalProductSales, setTotalProductSales] = useState<number | null>(
         null

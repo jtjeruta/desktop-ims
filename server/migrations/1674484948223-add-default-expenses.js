@@ -1,5 +1,5 @@
 const { faker } = require('@faker-js/faker')
-const moment = require('moment')
+const dayjs = require('../src/lib/dayjs')
 const { dbConnect } = require('../src/lib/db')
 const ExpenseModule = require('../src/modules/expenses-module')
 const UsersModule = require('../src/modules/users-module')
@@ -14,7 +14,7 @@ async function up() {
         name: faker.commerce.productName(),
         description: faker.lorem.paragraph(),
         amount: faker.finance.amount(100, 1000, 2),
-        date: moment(faker.date.past()).unix(),
+        date: dayjs(faker.date.past()).unix(),
         user: faker.helpers.arrayElement(users[1])._id,
     }))
 

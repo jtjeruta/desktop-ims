@@ -1,4 +1,4 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { VariantModel } = require('../schemas/variant-schema')
 
@@ -15,8 +15,8 @@ module.exports.listVariants = async (query = {}) => {
 module.exports.createVariant = async (data) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const variant = new VariantModel(doc)
@@ -57,7 +57,7 @@ module.exports.deleteVariants = async (query = {}) => {
         await VariantModel.deleteMany(query)
         return [200]
     } catch (err) {
-        console.error('Failed to delete variants: ', error)
+        console.error('Failed to delete variants: ', err)
         return getMongoError(err)
     }
 }

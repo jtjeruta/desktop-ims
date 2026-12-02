@@ -1,15 +1,24 @@
 const jwt = require('jsonwebtoken')
-const JWT_SECRET = process.env.JWT_SECRET || 'TEST_SECRET'
+
+const getSecret = () => {
+    const secret = process.env.JWT_SECRET
+    if (!secret) {
+        throw new Error('JWT_SECRET is required')
+    }
+    return secret
+}
 
 module.exports.generateAccessToken = (user) => {
-    return jwt.sign({ id: user._id.toString() }, JWT_SECRET, {
+    return jwt.sign({ id: user._id.toString() }, getSecret(), {
         expiresIn: '2 days',
+        algorithm: 'HS256',
     })
 }
 
 module.exports.verifyToken = (token) => {
     try {
-        const data = jwt.verify(token, JWT_SECRET)
+        if (typeof token !== 'string' || !token) return [false]
+        const data = jwt.verify(token, getSecret(), { algorithms: ['HS256'] })
         return [true, data]
     } catch (error) {
         console.error('Failed to verify token: ', error)

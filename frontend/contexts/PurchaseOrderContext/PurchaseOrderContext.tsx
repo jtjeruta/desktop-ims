@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import moment from 'moment'
+import dayjs from '../../lib/dayjs'
 import * as PurchaseOrdersAPI from '../../apis/PurchaseOrderAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
@@ -18,7 +18,7 @@ const PurchaseOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
         vendor: null,
         total: 0,
         remarks: null,
-        orderDate: moment().unix(),
+        orderDate: dayjs().unix(),
         invoiceNumber: null,
     })
 

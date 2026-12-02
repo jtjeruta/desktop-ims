@@ -1,4 +1,4 @@
-FROM node:16-bullseye
+FROM node:22-bookworm
 
 COPY frontend /opt/desktop-ims-frontend/
 WORKDIR /opt/desktop-ims-frontend/

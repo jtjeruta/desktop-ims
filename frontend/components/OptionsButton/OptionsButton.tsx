@@ -8,7 +8,7 @@ type Props = {
     options: {
         icon?: IconType
         label: string
-        // eslint-disable-next-line
+         
         onClick: (props: any) => void
     }[]
 }

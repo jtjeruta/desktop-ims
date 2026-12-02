@@ -1,12 +1,12 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const { getMongoError } = require('../lib/mongo-errors')
 const { VendorModel } = require('../schemas/vendor-schema')
 
 module.exports.createVendor = async (data, session = null) => {
     const doc = {
         ...data,
-        createdAt: moment().unix(),
-        modifiedAt: moment().unix(),
+        createdAt: dayjs().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     const vendor = new VendorModel(doc)
@@ -35,7 +35,7 @@ module.exports.listVendors = async (query = {}) => {
 module.exports.updateVendor = async (id, data) => {
     const doc = {
         ...data,
-        modifiedAt: moment().unix(),
+        modifiedAt: dayjs().unix(),
     }
 
     try {

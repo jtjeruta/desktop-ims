@@ -25,7 +25,7 @@ type Props = {
 }
 
 const SalesOrderCustomerForm: FC<Props> = (props) => {
-    const methods = useForm({ resolver: yupResolver(customerSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(customerSchema) })
     const AppContext = useAppContext()
     const CustomerContext = useCustomerContext()
     const SalesOrderContext = useSalesOrderContext()

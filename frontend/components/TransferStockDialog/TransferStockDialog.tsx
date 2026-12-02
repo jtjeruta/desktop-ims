@@ -34,7 +34,7 @@ const TransferStockDialog: FC<Props> = (props) => {
     const AppContext = useAppContext()
     const ProductContext = useProductContext()
     const WarehouseContext = useWarehouseContext()
-    const methods = useForm({ resolver: yupResolver(transferStockSchema) })
+    const methods = useForm<any>({ resolver: yupResolver(transferStockSchema) })
 
     let warehouses = (WarehouseContext.warehouses || []).map((warehouse) => ({
         text: warehouse.name,

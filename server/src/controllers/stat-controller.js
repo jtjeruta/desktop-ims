@@ -1,4 +1,4 @@
-const moment = require('moment')
+const dayjs = require('../lib/dayjs')
 const SalesOrderModule = require('../modules/sales-orders-module')
 const PurchaseOrderModule = require('../modules/purchase-orders-module')
 const ProductModule = require('../modules/products-module')
@@ -59,8 +59,8 @@ module.exports.getTotalExpenses = async (req, res) => {
 
 const getDateRangeFromQuery = (query) => {
     return {
-        startDate: +(query.startDate ?? moment().startOf('month').unix()),
-        endDate: +(query.endDate ?? moment().endOf('day').unix()),
+        startDate: +(query.startDate ?? dayjs().startOf('month').unix()),
+        endDate: +(query.endDate ?? dayjs().endOf('day').unix()),
     }
 }
 
@@ -158,7 +158,7 @@ module.exports.listProductPurchaseReports = async (req, res) => {
             })
 
         return res.status(200).json({ purchaseReports })
-    } catch (err) {
+    } catch {
         return res
             .status(500)
             .json({ message: 'Failed to list product purchase reports' })
@@ -258,7 +258,7 @@ module.exports.listProductSalesReports = async (req, res) => {
             })
 
         return res.status(200).json({ salesReports })
-    } catch (err) {
+    } catch {
         return res
             .status(500)
             .json({ message: 'Failed to list product sales reports' })
