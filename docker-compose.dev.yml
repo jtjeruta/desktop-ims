@@ -1,36 +1,18 @@
 version: '3.8'
 
 services:
-    frontend:
-        container_name: desktop-ims-frontend
+    app:
+        container_name: desktop-ims-app
         build:
             context: ./
-            dockerfile: dockerfile.frontend.dev
+            dockerfile: dockerfile.app.dev
         env_file:
             - path: .env
               required: false
         volumes:
-            - ./frontend:/opt/desktop-ims-frontend/
+            - ./app:/opt/desktop-ims-app/
         ports:
             - '3002:3000'
-        networks:
-            - desktop-ims
-
-    server:
-        container_name: desktop-ims-server
-        build:
-            context: ./
-            dockerfile: dockerfile.server.dev
-        env_file:
-            - path: .env
-              required: false
-        environment:
-            NODE_ENV: development
-            MONGO_CONNECTION_STRING: ${MONGO_CONNECTION_STRING:-mongodb://mongo1:30001/ims}
-        volumes:
-            - ./server:/opt/desktop-ims-server/
-        ports:
-            - '4000:4000'
         networks:
             - desktop-ims
         depends_on:

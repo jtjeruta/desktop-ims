@@ -69,13 +69,13 @@
   npx husky install
 ```
 
-6. Open new terminal and install frontend dependencies
+6. Open new terminal and install app dependencies
 
 ```
-  cd frontend && npm install
+  cd app && npm install
 ```
 
-7. Start frontend
+7. Start the app
 
 ```
   npm run dev
@@ -134,15 +134,11 @@ avePrice = (Σ(purchases.price * purchase.qty) + (product.price * product.qty)) 
 3. Tag the images
 
 ```
-  docker tag desktop-ims-frontend:latest jtjeruta/ims-frontend:latest
-
-  docker tag desktop-ims-server:latest jtjeruta/ims-server:latest
+  docker tag desktop-ims-app:latest jtjeruta/ims-app:latest
 ```
 
 4. Push the images
 
 ```
-  docker push jtjeruta/ims-frontend:latest
-
-  docker push jtjeruta/ims-server:latest
+  docker push jtjeruta/ims-app:latest
 ```

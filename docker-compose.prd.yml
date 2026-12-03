@@ -1,32 +1,16 @@
 version: '3.8'
 
 services:
-    frontend:
-        container_name: desktop-ims-frontend
+    app:
+        container_name: desktop-ims-app
         build:
             context: ./
-            dockerfile: dockerfile.frontend.prd
+            dockerfile: dockerfile.app.prd
         env_file:
             - path: .env
               required: false
         ports:
             - '3002:3000'
-        networks:
-            - desktop-ims
-        restart: 'always'
-
-    server:
-        container_name: desktop-ims-server
-        build:
-            context: ./
-            dockerfile: dockerfile.server.prd
-        env_file:
-            - path: .env
-              required: false
-        environment:
-            NODE_ENV: production
-        ports:
-            - '4000:4000'
         networks:
             - desktop-ims
         restart: 'always'

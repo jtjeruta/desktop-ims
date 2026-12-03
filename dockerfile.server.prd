@@ -1,8 +1,0 @@
-FROM node:26-bookworm
-
-COPY server /opt/desktop-ims-server/
-WORKDIR /opt/desktop-ims-server/
-
-RUN npm install --omit=dev
-
-CMD [ "npm", "start" ]
