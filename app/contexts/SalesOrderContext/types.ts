@@ -3,6 +3,16 @@ import { Product } from '../ProductContext/types'
 import { Customer } from '../CustomerContext/types'
 import { Warehouse } from '../WarehouseContext/types'
 
+export type SalesOrderSummary = {
+    id: string
+    createdAt: number
+    customer: Customer | null
+    total: number
+    remarks: string | null
+    orderDate: number | null
+    invoiceNumber: string | null
+}
+
 export type SalesOrder = {
     id: string
     products: {
@@ -83,7 +93,7 @@ export type UpdateSalesOrder = (
     | [false, { message: string; errors?: CreateUpdateSalesOrderErrors }]
 >
 export type ListSalesOrders = () => Promise<
-    [true, SalesOrder[]] | [false, string]
+    [true, SalesOrderSummary[]] | [false, string]
 >
 export type GetSalesOrder = (
     id: string
@@ -93,7 +103,9 @@ export type DeleteSalesOrder = (
 ) => Promise<[true] | [false, AxiosResponse]>
 
 export type Context = {
-    orders: SalesOrder[] | null
+    orders: SalesOrderSummary[] | null
+    ordersLoading: boolean
+    ordersError: boolean
     selectedOrder: SalesOrder | null
     draftOrder: DraftSalesOrder
     setDraftOrder: React.Dispatch<React.SetStateAction<DraftSalesOrder>>

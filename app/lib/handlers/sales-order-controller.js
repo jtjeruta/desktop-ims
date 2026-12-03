@@ -1,7 +1,10 @@
 const SalesOrdersModule = require('../modules/sales-orders-module')
 const ProductsModule = require('../modules/products-module')
 const CustomersModule = require('../modules/customers-module')
-const { SalesOrdersView, SalesOrderView } = require('../views/sales-order-view')
+const {
+    SalesOrderSummariesView,
+    SalesOrderView,
+} = require('../views/sales-order-view')
 const { transaction } = require('../transaction')
 
 module.exports.createSalesOrder = async (req) => {
@@ -42,9 +45,9 @@ module.exports.createSalesOrder = async (req) => {
 }
 
 module.exports.listSalesOrders = async (req) => {
-    const [status, data] = await SalesOrdersModule.listSalesOrders()
+    const [status, data] = await SalesOrdersModule.listSalesOrderSummaries()
     if (status !== 200) return Response.json(data, { status: status })
-    return Response.json({ orders: SalesOrdersView(data) }, { status: 200 })
+    return Response.json({ orders: SalesOrderSummariesView(data) }, { status: 200 })
 }
 
 module.exports.getSalesOrder = async (req) => {

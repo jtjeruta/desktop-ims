@@ -1,7 +1,6 @@
 import { Dispatch, FC, SetStateAction } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
-import { useAppContext } from '../../contexts/AppContext/AppContext'
 import { useStatContext } from '../../contexts/StatsContext/StatsContext'
 import { CostReport } from '../../contexts/StatsContext/types'
 import { escapeRegExp, formatCurrency } from '../../utils'
@@ -15,7 +14,6 @@ type Props = {
 }
 
 const CostReportTable: FC<Props> = (props) => {
-    const AppContext = useAppContext()
     const StatContext = useStatContext()
 
     const filteredReports = (StatContext.costReports || []).filter((report) => {
@@ -34,7 +32,7 @@ const CostReportTable: FC<Props> = (props) => {
             page={props.page}
             handlePageChange={props.setPage}
             rows={filteredReports}
-            loading={AppContext.isLoading('list-cost-reports')}
+            loading={StatContext.costReportsLoading}
             columns={[
                 {
                     title: 'Product',

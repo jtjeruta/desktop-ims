@@ -2,7 +2,7 @@ const PurchaseOrdersModule = require('../modules/purchase-orders-module')
 const ProductsModule = require('../modules/products-module')
 const VendorsModule = require('../modules/vendors-module')
 const {
-    PurchaseOrdersView,
+    PurchaseOrderSummariesView,
     PurchaseOrderView,
 } = require('../views/purchase-order-view')
 const { transaction } = require('../transaction')
@@ -39,9 +39,12 @@ module.exports.createPurchaseOrder = async (req) => {
 }
 
 module.exports.listPurchaseOrders = async (req) => {
-    const [status, data] = await PurchaseOrdersModule.listPurchaseOrders()
+    const [status, data] = await PurchaseOrdersModule.listPurchaseOrderSummaries()
     if (status !== 200) return Response.json(data, { status: status })
-    return Response.json({ orders: PurchaseOrdersView(data) }, { status: 200 })
+    return Response.json(
+        { orders: PurchaseOrderSummariesView(data) },
+        { status: 200 }
+    )
 }
 
 module.exports.getPurchaseOrder = async (req) => {

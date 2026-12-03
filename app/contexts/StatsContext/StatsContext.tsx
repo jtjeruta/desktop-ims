@@ -1,15 +1,22 @@
 import dayjs from '../../lib/dayjs'
 import React, { useMemo, useState } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import * as StatsAPI from '../../apis/StatsAPI'
-import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
 const StatContext = React.createContext<Types.Context | any>({})
 
+async function unwrap<T>(
+    request: Promise<[true, T] | [false, string]>
+): Promise<T> {
+    const response = await request
+    if (!response[0]) throw new Error(response[1] || 'Request failed')
+    return response[1]
+}
+
 const StatContextProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
-    const AppContext = useAppContext()
     const [dateRange, setDateRange] = useState<{
         startDate: number
         endDate: number
@@ -17,144 +24,77 @@ const StatContextProvider: React.FC<{ children: React.ReactNode }> = ({
         startDate: dayjs().startOf('month').unix(),
         endDate: dayjs().endOf('day').unix(),
     })
-    const [totalProductSales, setTotalProductSales] = useState<number | null>(
-        null
-    )
-    const [totalProductPurchases, setTotalProductPurchases] = useState<
-        number | null
-    >(null)
     const [search, setSearch] = useState<string>('')
-    const [totalExpenses, setTotalExpenses] = useState<number | null>(null)
-    const [totalReceivables, setTotalReceivables] = useState<number | null>(
-        null
-    )
-    const [salesReports, setSalesReports] = useState<Types.SalesReport[]>([])
-    const [costReports, setCostReports] = useState<Types.CostReport[]>([])
+    const { startDate, endDate } = dateRange
 
-    const listSalesReports = async () => {
-        const key = 'list-sales-reports'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.listSalesReports(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setSalesReports(response[1])
-        return response
-    }
-
-    const listCostReports = async () => {
-        const key = 'list-cost-reports'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.listCostReports(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setCostReports(response[1])
-        return response
-    }
-
-    const getTotalProductSales = async () => {
-        const key = 'get-total-product-sales'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.getTotalProductSales(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setTotalProductSales(response[1])
-        return response
-    }
-
-    const getTotalProductPurchases = async () => {
-        const key = 'get-total-product-purchases'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.getTotalProductPurchases(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setTotalProductPurchases(response[1])
-        return response
-    }
-
-    const getTotalExpenses = async () => {
-        const key = 'get-total-expenses'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.getTotalExpenses(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setTotalExpenses(response[1])
-        return response
-    }
-
-    const getTotalReceivables = async () => {
-        const key = 'get-total-receivables'
-
-        AppContext.addLoading(key)
-        const response = await StatsAPI.getTotalReceivables(
-            dateRange.startDate,
-            dateRange.endDate
-        )
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setTotalReceivables(response[1])
-        return response
-    }
+    const salesQuery = useQuery({
+        queryKey: ['stats', 'sales', startDate, endDate],
+        queryFn: () =>
+            unwrap(StatsAPI.getTotalProductSales(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
+    const purchasesQuery = useQuery({
+        queryKey: ['stats', 'purchases', startDate, endDate],
+        queryFn: () =>
+            unwrap(StatsAPI.getTotalProductPurchases(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
+    const expensesQuery = useQuery({
+        queryKey: ['stats', 'expenses', startDate, endDate],
+        queryFn: () => unwrap(StatsAPI.getTotalExpenses(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
+    const receivablesQuery = useQuery({
+        queryKey: ['stats', 'receivables', startDate, endDate],
+        queryFn: () =>
+            unwrap(StatsAPI.getTotalReceivables(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
+    const salesReportsQuery = useQuery({
+        queryKey: ['stats', 'sales-reports', startDate, endDate],
+        queryFn: () => unwrap(StatsAPI.listSalesReports(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
+    const costReportsQuery = useQuery({
+        queryKey: ['stats', 'cost-reports', startDate, endDate],
+        queryFn: () => unwrap(StatsAPI.listCostReports(startDate, endDate)),
+        placeholderData: keepPreviousData,
+    })
 
     const value: Types.Context = useMemo(
         () => ({
-            costReports,
+            costReports: costReportsQuery.data ?? [],
+            costReportsLoading: costReportsQuery.isPending,
             dateRange,
-            getTotalExpenses,
-            getTotalProductPurchases,
-            getTotalProductSales,
-            listCostReports,
-            listSalesReports,
-            salesReports,
+            expensesLoading: expensesQuery.isPending,
+            purchasesLoading: purchasesQuery.isPending,
+            receivablesLoading: receivablesQuery.isPending,
+            salesLoading: salesQuery.isPending,
+            salesReports: salesReportsQuery.data ?? [],
+            salesReportsLoading: salesReportsQuery.isPending,
             search,
             setDateRange,
             setSearch,
-            totalExpenses,
-            totalProductPurchases,
-            totalProductSales,
-            getTotalReceivables,
-            totalReceivables,
+            totalExpenses: expensesQuery.data ?? null,
+            totalProductPurchases: purchasesQuery.data ?? null,
+            totalProductSales: salesQuery.data ?? null,
+            totalReceivables: receivablesQuery.data ?? null,
         }),
         [
-            costReports,
+            costReportsQuery.data,
+            costReportsQuery.isPending,
             dateRange,
-            salesReports,
+            expensesQuery.data,
+            expensesQuery.isPending,
+            purchasesQuery.data,
+            purchasesQuery.isPending,
+            receivablesQuery.data,
+            receivablesQuery.isPending,
+            salesQuery.data,
+            salesQuery.isPending,
+            salesReportsQuery.data,
+            salesReportsQuery.isPending,
             search,
-            totalExpenses,
-            totalProductSales,
-            totalProductPurchases,
-            totalReceivables,
         ]
     )
 

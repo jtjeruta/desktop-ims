@@ -20,9 +20,7 @@ const orderWith = {
     lines: {
         with: {
             product: { with: { variants: true } },
-            warehouse: {
-                with: { stock: { with: { product: { with: { variants: true } } } } },
-            },
+            warehouse: true,
         },
     },
 }
@@ -207,6 +205,32 @@ module.exports.listPurchaseOrders = async ({ startDate, endDate } = {}, tx) => {
         return [200, rows.map(shapePurchaseOrder)]
     } catch (error) {
         console.error('Failed to list purchase orders: ', error)
+        return mapDbError(error)
+    }
+}
+
+function shapePurchaseOrderSummary(row) {
+    return {
+        id: row.id,
+        _id: row.id,
+        vendor: row.vendor ? shape(row.vendor) : null,
+        total: row.total,
+        remarks: row.remarks,
+        orderDate: row.orderDate,
+        invoiceNumber: row.invoiceNumber,
+        createdAt: row.createdAt,
+        modifiedAt: row.modifiedAt,
+    }
+}
+
+module.exports.listPurchaseOrderSummaries = async (tx) => {
+    try {
+        const rows = await exec(tx).query.purchaseOrders.findMany({
+            with: { vendor: true },
+        })
+        return [200, rows.map(shapePurchaseOrderSummary)]
+    } catch (error) {
+        console.error('Failed to list purchase order summaries: ', error)
         return mapDbError(error)
     }
 }

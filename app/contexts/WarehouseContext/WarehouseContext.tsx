@@ -1,17 +1,57 @@
 import React, { useMemo, useState } from 'react'
+import { AxiosResponse } from 'axios'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as WarehousesAPI from '../../apis/WarehouseAPI'
+import {
+    invalidateCatalog,
+    warehousesQueryKey,
+} from '../../lib/catalog-query'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
 const WarehouseContext = React.createContext<Types.Context | any>({})
 
+async function fetchWarehouses() {
+    const response = await WarehousesAPI.listWarehouses()
+    if (!response[0]) throw new Error('Failed to list warehouses')
+    return response[1]
+}
+
 const WarehouseContextProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
     const AppContext = useAppContext()
-    const [warehouses, setWarehouses] = useState<Types.Warehouse[] | null>(null)
+    const queryClient = useQueryClient()
+    const warehousesQuery = useQuery({
+        queryKey: warehousesQueryKey,
+        queryFn: fetchWarehouses,
+    })
     const [selectedWarehouse, setSelectedWarehouse] =
         useState<Types.Warehouse | null>(null)
+
+    const warehouses = warehousesQuery.data ?? null
+
+    const setWarehouses: Types.Context['setWarehouses'] = (value) => {
+        queryClient.setQueryData<Types.Warehouse[] | null>(
+            warehousesQueryKey,
+            (current) => {
+                const prev = current ?? null
+                return typeof value === 'function' ? value(prev) : value
+            }
+        )
+    }
+
+    const listWarehouses: Types.ListWarehouses = async () => {
+        try {
+            const data = await queryClient.fetchQuery({
+                queryKey: warehousesQueryKey,
+                queryFn: fetchWarehouses,
+            })
+            return [true, data]
+        } catch (error) {
+            return [false, error as AxiosResponse]
+        }
+    }
 
     const createWarehouse: Types.CreateWarehouse = async (warehouseDoc) => {
         const key = 'add-warehouse'
@@ -29,7 +69,7 @@ const WarehouseContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        setWarehouses((prev) => [...(prev || []), response[1]])
+        invalidateCatalog(queryClient)
         return [true, response[1]]
     }
 
@@ -55,35 +95,8 @@ const WarehouseContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        setWarehouses(
-            (prev) =>
-                prev?.map((warehouse) => {
-                    if (warehouseId !== warehouse.id) return warehouse
-                    return response[1]
-                }) ?? []
-        )
-
+        invalidateCatalog(queryClient)
         return [true, response[1]]
-    }
-
-    const listWarehouses: Types.ListWarehouses = async () => {
-        const key = 'list-warehouses'
-
-        AppContext.addLoading(key)
-        const response = await WarehousesAPI.listWarehouses()
-        AppContext.removeLoading(key)
-
-        if (!response[0]) {
-            AppContext.addNotification({
-                title: 'Something went wrong.',
-                type: 'danger',
-                body: 'Please try again later',
-            })
-            return response
-        }
-
-        setWarehouses(response[1])
-        return response
     }
 
     const deleteWarehouse: Types.DeleteWarehouse = async (id) => {
@@ -95,10 +108,7 @@ const WarehouseContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
         if (!response[0]) return response
 
-        setWarehouses(
-            (prev) => prev?.filter((warehouse) => warehouse.id !== id) ?? []
-        )
-
+        invalidateCatalog(queryClient)
         return response
     }
 
@@ -111,9 +121,16 @@ const WarehouseContextProvider: React.FC<{ children: React.ReactNode }> = ({
             setWarehouses,
             updateWarehouse,
             warehouses,
+            warehousesLoading: warehousesQuery.isPending,
+            warehousesError: warehousesQuery.isError,
             deleteWarehouse,
         }),
-        [warehouses, selectedWarehouse]
+        [
+            warehouses,
+            selectedWarehouse,
+            warehousesQuery.isPending,
+            warehousesQuery.isError,
+        ]
     )
 
     return (

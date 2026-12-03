@@ -2,13 +2,14 @@ import { AxiosResponse } from 'axios'
 import {
     AddEditPurchaseOrderDoc,
     PurchaseOrder,
+    PurchaseOrderSummary,
 } from '../contexts/PurchaseOrderContext/types'
 import Axios from './AxiosAPI'
 
 export const listPurchaseOrders = () =>
     Axios()
         .get('/api/v1/purchase-orders')
-        .then((response): [true, PurchaseOrder[]] => [
+        .then((response): [true, PurchaseOrderSummary[]] => [
             true,
             response.data.orders,
         ])

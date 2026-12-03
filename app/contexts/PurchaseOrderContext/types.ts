@@ -3,6 +3,16 @@ import { Product } from '../ProductContext/types'
 import { Vendor } from '../VendorContext/types'
 import { Warehouse } from '../WarehouseContext/types'
 
+export type PurchaseOrderSummary = {
+    id: string
+    createdAt: number
+    vendor: Vendor | null
+    total: number
+    remarks: string | null
+    orderDate: number | null
+    invoiceNumber: string | null
+}
+
 export type PurchaseOrder = {
     id: string
     products: {
@@ -83,7 +93,7 @@ export type UpdatePurchaseOrder = (
     | [false, { message: string; errors?: CreateUpdatePurchaseOrderErrors }]
 >
 export type ListPurchaseOrders = () => Promise<
-    [true, PurchaseOrder[]] | [false, string]
+    [true, PurchaseOrderSummary[]] | [false, string]
 >
 export type GetPurchaseOrder = (
     id: string
@@ -93,7 +103,9 @@ export type DeletePurchaseOrder = (
 ) => Promise<[true] | [false, AxiosResponse]>
 
 export type Context = {
-    orders: PurchaseOrder[] | null
+    orders: PurchaseOrderSummary[] | null
+    ordersLoading: boolean
+    ordersError: boolean
     selectedOrder: PurchaseOrder | null
     draftOrder: DraftPurchaseOrder
     setDraftOrder: React.Dispatch<React.SetStateAction<DraftPurchaseOrder>>

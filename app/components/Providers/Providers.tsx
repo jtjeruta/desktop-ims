@@ -1,6 +1,7 @@
 'use client'
 
-import { ReactNode, useLayoutEffect } from 'react'
+import { ReactNode, useLayoutEffect, useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAppContext, AppContextProvider } from '../../contexts/AppContext/AppContext'
 import {
@@ -72,11 +73,24 @@ function AppShell({ children }: { children: ReactNode }) {
 }
 
 export default function Providers({ children }: { children: ReactNode }) {
+    const [queryClient] = useState(
+        () =>
+            new QueryClient({
+                defaultOptions: {
+                    queries: {
+                        staleTime: 60_000,
+                    },
+                },
+            })
+    )
+
     return (
-        <AppContextProvider>
-            <AuthContextProvider>
-                <AppShell>{children}</AppShell>
-            </AuthContextProvider>
-        </AppContextProvider>
+        <QueryClientProvider client={queryClient}>
+            <AppContextProvider>
+                <AuthContextProvider>
+                    <AppShell>{children}</AppShell>
+                </AuthContextProvider>
+            </AppContextProvider>
+        </QueryClientProvider>
     )
 }

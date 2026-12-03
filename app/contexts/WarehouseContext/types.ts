@@ -55,5 +55,7 @@ export type Context = {
     setSelectedWarehouse: (warehouse: Warehouse | null) => void
     setWarehouses: React.Dispatch<React.SetStateAction<Warehouse[] | null>>
     warehouses: Warehouse[] | null
+    warehousesLoading: boolean
+    warehousesError: boolean
     deleteWarehouse: DeleteWarehouse
 }

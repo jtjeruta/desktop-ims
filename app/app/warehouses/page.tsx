@@ -63,18 +63,10 @@ const WarehousesPageContent = () => {
     }
 
     useLayoutEffect(() => {
-        async function init() {
-            const responses = await Promise.all([
-                WarehouseContext.listWarehouses(),
-                ProductContext.listProducts(),
-            ])
-
-            if (responses.some((response) => !response[0]))
-                return router.push('/500')
+        if (WarehouseContext.warehousesError || ProductContext.productsError) {
+            router.push('/500')
         }
-
-        init()
-    }, [])
+    }, [WarehouseContext.warehousesError, ProductContext.productsError])
 
     return (
         <UserLayout>
@@ -99,7 +91,7 @@ const WarehousesPageContent = () => {
                     page={page}
                     handlePageChange={(newPage) => setPage(newPage)}
                     rows={filteredWarehouses}
-                    loading={AppContext.isLoading('list-warehouses')}
+                    loading={WarehouseContext.warehousesLoading}
                     columns={[
                         {
                             title: 'Name',

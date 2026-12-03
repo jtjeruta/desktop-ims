@@ -1,7 +1,9 @@
 'use client'
 
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from 'next/navigation'
+import { invalidateCatalog } from '../../../lib/catalog-query'
 import UserLayout from '../../../components/UserLayout/UserLayout'
 import {
     PurchaseOrderContextProvider,
@@ -44,10 +46,11 @@ const PurchaseOrderPageContent = () => {
         useState<boolean>(true)
     const isEditPage = ![undefined, 'new', ['']].includes(orderIdParam)
 
+    const queryClient = useQueryClient()
     const submitButtonDisabled =
         AppContext.isLoading('get-purchase-order') ||
-        AppContext.isLoading('list-products') ||
-        AppContext.isLoading('list-warehouses') ||
+        ProductContext.productsLoading ||
+        WarehouseContext.warehousesLoading ||
         AppContext.isLoading('list-vendors') ||
         PurOrdContext.draftOrder.products.length <= 0 ||
         VendorContext.vendors === null
@@ -117,30 +120,33 @@ const PurchaseOrderPageContent = () => {
                 }
             }
 
-            // fetch products
-            if (ProductContext.products === null) {
-                const response = await ProductContext.listProducts()
-                if (!response[0]) return router.push('/500')
-
-                setHasAvailableProducts(
-                    response[1].some((product) => product.published)
-                )
-            }
-
-            // fetch vendors
             if (VendorContext.vendors === null) {
                 const response = await VendorContext.listVendors(true)
-                if (!response[0]) return router.push('/500')
-            }
-
-            if (WarehouseContext.warehouses === null) {
-                const response = await WarehouseContext.listWarehouses()
                 if (!response[0]) return router.push('/500')
             }
         }
 
         init()
-    }, [router, PurOrdContext, ProductContext, VendorContext, isEditPage])
+    }, [router, PurOrdContext, VendorContext, isEditPage])
+
+    useEffect(() => {
+        if (ProductContext.productsError || WarehouseContext.warehousesError) {
+            router.push('/500')
+        }
+    }, [ProductContext.productsError, WarehouseContext.warehousesError])
+
+    useEffect(() => {
+        if (!ProductContext.products) return
+        setHasAvailableProducts(
+            ProductContext.products.some((product) => product.published)
+        )
+    }, [ProductContext.products])
+
+    useEffect(() => {
+        return () => {
+            invalidateCatalog(queryClient)
+        }
+    }, [queryClient])
 
     return (
         <>

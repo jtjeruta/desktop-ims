@@ -1,6 +1,7 @@
 'use client'
 
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import {
     FaDownload,
@@ -25,7 +26,6 @@ import DailySalesChart from '../../components/ReportCharts/DailySalesChart'
 import MarginBreakdown from '../../components/ReportCharts/MarginBreakdown'
 import { percentOf } from '../../components/ReportCharts/format'
 import * as StatsAPI from '../../apis/StatsAPI'
-import { DailyStat } from '../../apis/StatsAPI'
 import { escapeRegExp } from '../../utils'
 import { CostReport, SalesReport } from '../../contexts/StatsContext/types'
 
@@ -34,14 +34,53 @@ const ReportingContent = () => {
     const [page, setPage] = useState<number>(0)
     const [tab, setTab] = useState<'sales' | 'cost'>('sales')
     const [variant, setVariant] = useState('All Variants')
-    const [days, setDays] = useState<DailyStat[]>([])
-    const [previous, setPrevious] = useState<{
-        sales: number
-        cost: number
-        expenses: number
-        receivables: number
-    } | null>(null)
+    const { startDate, endDate } = StatContext.dateRange
+    const span = endDate - startDate
+    const previousEnd = startDate - 1
+    const previousStart = previousEnd - span
 
+    const dailyQuery = useQuery({
+        queryKey: ['stats', 'daily', startDate, endDate],
+        queryFn: async () => {
+            const response = await StatsAPI.getDailyStats(startDate, endDate)
+            if (!response[0]) throw new Error(response[1] || 'Request failed')
+            return response[1]
+        },
+        placeholderData: keepPreviousData,
+    })
+    const previousQuery = useQuery({
+        queryKey: ['stats', 'previous', previousStart, previousEnd],
+        queryFn: async () => {
+            const [salesRes, costRes, expenseRes, receivableRes] =
+                await Promise.all([
+                    StatsAPI.getTotalProductSales(previousStart, previousEnd),
+                    StatsAPI.getTotalProductPurchases(
+                        previousStart,
+                        previousEnd
+                    ),
+                    StatsAPI.getTotalExpenses(previousStart, previousEnd),
+                    StatsAPI.getTotalReceivables(previousStart, previousEnd),
+                ])
+            if (
+                !salesRes[0] ||
+                !costRes[0] ||
+                !expenseRes[0] ||
+                !receivableRes[0]
+            ) {
+                throw new Error('Failed to load the previous window')
+            }
+            return {
+                sales: salesRes[1],
+                cost: costRes[1],
+                expenses: expenseRes[1],
+                receivables: receivableRes[1],
+            }
+        },
+        placeholderData: keepPreviousData,
+    })
+
+    const days = dailyQuery.data ?? []
+    const previous = previousQuery.data ?? null
     const sales = StatContext.totalProductSales ?? 0
     const cost = StatContext.totalProductPurchases ?? 0
     const expenses = StatContext.totalExpenses ?? 0
@@ -86,7 +125,7 @@ const ReportingContent = () => {
         {
             title: 'Total Sales',
             total: sales,
-            loading: 'get-total-product-sales',
+            loading: StatContext.salesLoading,
             icon: FaShoppingCart,
             iconClass: 'bg-orange-50 text-orange-700',
             caption: `${StatContext.salesReports.length} line items`,
@@ -95,7 +134,7 @@ const ReportingContent = () => {
         {
             title: 'Total Cost',
             total: cost,
-            loading: 'get-total-product-purchases',
+            loading: StatContext.purchasesLoading,
             icon: FaStore,
             iconClass: 'bg-stone-100 text-stone-600',
             caption:
@@ -108,7 +147,7 @@ const ReportingContent = () => {
         {
             title: 'Total Expenses',
             total: expenses,
-            loading: 'get-total-expenses',
+            loading: StatContext.expensesLoading,
             icon: FaMoneyBill,
             iconClass: 'bg-slate-100 text-slate-600',
             caption: 'Operating overhead',
@@ -118,7 +157,7 @@ const ReportingContent = () => {
         {
             title: 'Total Receivables',
             total: receivables,
-            loading: 'get-total-receivables',
+            loading: StatContext.receivablesLoading,
             icon: FaMoneyBillWave,
             iconClass: 'bg-amber-50 text-amber-700',
             caption:
@@ -128,46 +167,6 @@ const ReportingContent = () => {
             delta: delta(receivables, previous?.receivables),
         },
     ]
-
-    useLayoutEffect(() => {
-        StatContext.getTotalProductSales()
-        StatContext.getTotalProductPurchases()
-        StatContext.getTotalExpenses()
-        StatContext.getTotalReceivables()
-        StatContext.listSalesReports()
-        StatContext.listCostReports()
-
-        const { startDate, endDate } = StatContext.dateRange
-        StatsAPI.getDailyStats(startDate, endDate).then((response) => {
-            if (response[0]) setDays(response[1])
-        })
-
-        const span = endDate - startDate
-        const previousEnd = startDate - 1
-        const previousStart = previousEnd - span
-        Promise.all([
-            StatsAPI.getTotalProductSales(previousStart, previousEnd),
-            StatsAPI.getTotalProductPurchases(previousStart, previousEnd),
-            StatsAPI.getTotalExpenses(previousStart, previousEnd),
-            StatsAPI.getTotalReceivables(previousStart, previousEnd),
-        ]).then(([salesRes, costRes, expenseRes, receivableRes]) => {
-            if (
-                !salesRes[0] ||
-                !costRes[0] ||
-                !expenseRes[0] ||
-                !receivableRes[0]
-            ) {
-                setPrevious(null)
-                return
-            }
-            setPrevious({
-                sales: salesRes[1],
-                cost: costRes[1],
-                expenses: expenseRes[1],
-                receivables: receivableRes[1],
-            })
-        })
-    }, [StatContext.dateRange])
 
     const exportCsv = () => {
         const source = tab === 'sales' ? StatContext.salesReports : StatContext.costReports

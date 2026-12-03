@@ -9,7 +9,11 @@ module.exports = () => {
 
     cron.schedule('0 */2 * * *', async () => {
         console.info('Backing up database')
-        await backup()
+        const result = await backup()
+        if (result[0] !== 200) {
+            console.error('Database backup failed')
+            return
+        }
         console.info('Database backup completed')
     })
 }

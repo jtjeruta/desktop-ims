@@ -1,13 +1,12 @@
 import { FC } from 'react'
 import { IconType } from 'react-icons/lib'
 import clsx from 'clsx'
-import { useAppContext } from '../../contexts/AppContext/AppContext'
 import { formatCurrency } from '../../utils'
 
 export type SingleStatCounterType = {
     title: string
     total: number
-    loading: string
+    loading: boolean
     icon: IconType
     iconClass: string
     caption?: string
@@ -16,7 +15,6 @@ export type SingleStatCounterType = {
 }
 
 const SingleStatCounter: FC<SingleStatCounterType> = (props) => {
-    const Appcontext = useAppContext()
     const delta = props.delta
     const showDelta = delta != null && Number.isFinite(delta)
     const improved = props.invertDelta ? (delta ?? 0) < 0 : (delta ?? 0) >= 0
@@ -35,7 +33,7 @@ const SingleStatCounter: FC<SingleStatCounterType> = (props) => {
                     <props.icon />
                 </div>
             </div>
-            {Appcontext.isLoading(props.loading) ? (
+            {props.loading ? (
                 <div className="mt-3 h-8 w-32 animate-pulse rounded bg-slate-200" />
             ) : (
                 <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">

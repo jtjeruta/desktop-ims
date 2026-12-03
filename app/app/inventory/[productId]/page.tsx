@@ -31,14 +31,11 @@ const ProductPageContent = () => {
     useLayoutEffect(() => {
         async function init() {
             if (productId) {
-                const [productRes, warehouseRes] = await Promise.all([
-                    ProductContext.getProduct(productId),
-                    WarehouseContext.listWarehouses(),
-                ])
+                const productRes = await ProductContext.getProduct(productId)
 
                 if (!productRes[0] && productRes[1]?.status === 404) {
                     return router.replace('/404')
-                } else if (!productRes[0] || !warehouseRes[0]) {
+                } else if (!productRes[0]) {
                     return router.push('/500')
                 }
 
@@ -48,6 +45,10 @@ const ProductPageContent = () => {
 
         init()
     }, [router])
+
+    useLayoutEffect(() => {
+        if (WarehouseContext.warehousesError) router.push('/500')
+    }, [WarehouseContext.warehousesError])
 
     const handleToggleSwitch = useCallback(async () => {
         if (!ProductContext.product) return

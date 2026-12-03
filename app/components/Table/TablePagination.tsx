@@ -21,6 +21,7 @@ const Root = styled.div`
 
             a {
                 padding: 0.5rem 1rem;
+                cursor: pointer;
             }
 
             &:first-child {
@@ -29,14 +30,27 @@ const Root = styled.div`
             &:last-child {
                 border-radius: 0px 0.25rem 0.25rem 0px;
             }
+            &:not(.disabled):not(.selected):hover {
+                background-color: #f6f5f2;
+                color: rgb(15 23 42);
+            }
             &.disabled {
                 background-color: rgb(241 245 249);
                 cursor: not-allowed;
+
+                a {
+                    cursor: not-allowed;
+                }
             }
             &.selected {
                 color: white;
                 border-color: rgb(15 23 42);
                 background-color: rgb(15 23 42);
+                cursor: pointer;
+
+                a {
+                    cursor: pointer;
+                }
             }
         }
     }

@@ -1,14 +1,13 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ActionButton } from '../../components/ActionButton/ActionButton'
 import Button from '../../components/Button/Button'
 import Card from '../../components/Card/Card'
 import SearchBar from '../../components/SearchBar/SearchBar'
 import Table from '../../components/Table/Table'
 import UserLayout from '../../components/UserLayout/UserLayout'
-import { useAppContext } from '../../contexts/AppContext/AppContext'
 import {
     PurchaseOrderContextProvider,
     usePurchaseOrderContext,
@@ -18,7 +17,6 @@ import { compare, escapeRegExp } from '../../utils'
 import { formatDate } from '../../utils/date-utils'
 
 const PurchaseOrdersPageContent = () => {
-    const AppContext = useAppContext()
     const PurOrdContext = usePurchaseOrderContext()
     const router = useRouter()
     const [search, setSearch] = useState<string>('')
@@ -37,13 +35,9 @@ const PurchaseOrdersPageContent = () => {
         (a, b) => -compare(a.orderDate ?? 0, b.orderDate ?? 0)
     )
 
-    useLayoutEffect(() => {
-        async function init() {
-            const response = await PurOrdContext.listOrders()
-            if (!response[0]) return router.push('/500')
-        }
-        init()
-    }, [])
+    useEffect(() => {
+        if (PurOrdContext.ordersError) router.push('/500')
+    }, [PurOrdContext.ordersError])
 
     return (
         <UserLayout>
@@ -68,7 +62,7 @@ const PurchaseOrdersPageContent = () => {
                     page={page}
                     handlePageChange={(newPage) => setPage(newPage)}
                     rows={sortedOrders}
-                    loading={AppContext.isLoading('list-purchase-orders')}
+                    loading={PurOrdContext.ordersLoading}
                     columns={[
                         {
                             title: 'Order Date',

@@ -15,9 +15,7 @@ const orderWith = {
     lines: {
         with: {
             product: { with: { variants: true } },
-            warehouse: {
-                with: { stock: { with: { product: { with: { variants: true } } } } },
-            },
+            warehouse: true,
         },
     },
 }
@@ -200,6 +198,32 @@ module.exports.listSalesOrders = async ({ startDate, endDate } = {}, tx) => {
         return [200, rows.map(shapeSalesOrder)]
     } catch (error) {
         console.error('Failed to list sales orders: ', error)
+        return mapDbError(error)
+    }
+}
+
+function shapeSalesOrderSummary(row) {
+    return {
+        id: row.id,
+        _id: row.id,
+        customer: row.customer ? shape(row.customer) : null,
+        total: row.total,
+        remarks: row.remarks,
+        orderDate: row.orderDate,
+        invoiceNumber: row.invoiceNumber,
+        createdAt: row.createdAt,
+        modifiedAt: row.modifiedAt,
+    }
+}
+
+module.exports.listSalesOrderSummaries = async (tx) => {
+    try {
+        const rows = await exec(tx).query.salesOrders.findMany({
+            with: { customer: true },
+        })
+        return [200, rows.map(shapeSalesOrderSummary)]
+    } catch (error) {
+        console.error('Failed to list sales order summaries: ', error)
         return mapDbError(error)
     }
 }

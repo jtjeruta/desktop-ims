@@ -2,6 +2,18 @@ const { ProductView } = require('./product-view')
 const { CustomerView } = require('./customer-view')
 const { WarehouseView } = require('./warehouse-view')
 
+module.exports.SalesOrderSummariesView = (documents) => {
+    return documents.map((document) => ({
+        id: document.id,
+        customer: document.customer ? CustomerView(document.customer) : null,
+        total: document.total,
+        createdAt: document.createdAt,
+        remarks: document.remarks,
+        orderDate: document.orderDate,
+        invoiceNumber: document.invoiceNumber,
+    }))
+}
+
 module.exports.SalesOrdersView = (documents) => {
     return documents.map((document) => this.SalesOrderView(document))
 }

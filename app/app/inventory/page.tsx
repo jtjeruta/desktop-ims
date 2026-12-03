@@ -90,31 +90,24 @@ const InventoryPageContent = () => {
     ]
 
     useLayoutEffect(() => {
-        async function init() {
-            setPage(
-                +(new URLSearchParams(window.location.search).get('page') ?? 0)
-            )
-            const [productsRes, warehouseRes] = await Promise.all([
-                ProductContext.listProducts(),
-                WarehouseContext.listWarehouses(),
-            ])
-
-            if (productsRes[0]) {
-                setStatuses(
-                    productsRes[1].map((product) => ({
-                        id: product.id,
-                        published: product.published,
-                    }))
-                )
-            }
-
-            if (!productsRes[0] || !warehouseRes[0]) {
-                router.push('/500')
-            }
-        }
-
-        init()
+        setPage(+(new URLSearchParams(window.location.search).get('page') ?? 0))
     }, [])
+
+    useLayoutEffect(() => {
+        if (ProductContext.productsError || WarehouseContext.warehousesError) {
+            router.push('/500')
+        }
+    }, [ProductContext.productsError, WarehouseContext.warehousesError])
+
+    useLayoutEffect(() => {
+        if (!ProductContext.products) return
+        setStatuses(
+            ProductContext.products.map((product) => ({
+                id: product.id,
+                published: product.published,
+            }))
+        )
+    }, [ProductContext.products])
 
     const handleToggleStatus = useCallback(
         (productId: string, status: boolean) => async () => {
@@ -214,8 +207,8 @@ const InventoryPageContent = () => {
                     handlePageChange={(newPage) => setPage(newPage)}
                     rows={filteredProducts}
                     loading={
-                        AppContext.isLoading('list-products') ||
-                        AppContext.isLoading('list-warehouses')
+                        ProductContext.productsLoading ||
+                        WarehouseContext.warehousesLoading
                     }
                     defaultSort={1}
                     columns={[

@@ -120,6 +120,8 @@ export type Context = {
     listProducts: ListProducts
     product: Product | null
     products: Product[] | null
+    productsLoading: boolean
+    productsError: boolean
     setProduct: (product: Product | null) => void
     setProducts: React.Dispatch<React.SetStateAction<Product[] | null>>
     setVariantToDelete: (variant: Variant | null) => void

@@ -49,27 +49,25 @@ const WarehouseStockPageContent = () => {
         setSearch(query)
         setQueryReady(true)
 
-        if (!warehouseId) return
-        let cancelled = false
-
-        async function init() {
-            const [warehouseRes, productRes] = await Promise.all([
-                WarehouseContext.listWarehouses(),
-                ProductContext.listProducts(),
-            ])
-
-            if (cancelled) return
-            if (!warehouseRes[0] || !productRes[0]) return router.push('/500')
-
-            const found = warehouseRes[1].find((item) => item.id === warehouseId)
-            if (!found) router.replace('/404')
-        }
-
-        init()
-        return () => {
-            cancelled = true
-        }
     }, [warehouseId])
+
+    useLayoutEffect(() => {
+        if (WarehouseContext.warehousesError || ProductContext.productsError) {
+            router.push('/500')
+            return
+        }
+        if (WarehouseContext.warehousesLoading || !warehouseId) return
+        const found = WarehouseContext.warehouses?.find(
+            (item) => item.id === warehouseId
+        )
+        if (!found) router.replace('/404')
+    }, [
+        warehouseId,
+        WarehouseContext.warehouses,
+        WarehouseContext.warehousesLoading,
+        WarehouseContext.warehousesError,
+        ProductContext.productsError,
+    ])
 
     return (
         <UserLayout backButton>
@@ -119,9 +117,7 @@ const WarehouseStockPageContent = () => {
                         ...product,
                         id: product.source.id,
                     }))}
-                    loading={
-                        !warehouse && AppContext.isLoading('list-warehouses')
-                    }
+                    loading={WarehouseContext.warehousesLoading}
                     columns={[
                         {
                             title: 'Product',

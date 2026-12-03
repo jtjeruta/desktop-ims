@@ -1,7 +1,9 @@
 'use client'
 
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from 'next/navigation'
+import { invalidateCatalog } from '../../../lib/catalog-query'
 import UserLayout from '../../../components/UserLayout/UserLayout'
 import {
     SalesOrderContextProvider,
@@ -45,11 +47,12 @@ const SalesOrderPageContent = () => {
         useState<boolean>(true)
     const isEditPage = ![undefined, 'new', ['']].includes(orderIdParam)
 
+    const queryClient = useQueryClient()
     const submitButtonDisabled =
         AppContext.isLoading('get-sales-order') ||
-        AppContext.isLoading('list-products') ||
+        ProductContext.productsLoading ||
         AppContext.isLoading('list-customers') ||
-        AppContext.isLoading('list-warehouses') ||
+        WarehouseContext.warehousesLoading ||
         SalesOrderContext.draftOrder.products.length <= 0 ||
         CustomerContext.customers === null ||
         WarehouseContext.warehouses === null
@@ -130,25 +133,31 @@ const SalesOrderPageContent = () => {
                 }
             }
 
-            const responses = await Promise.all([
-                ProductContext.listProducts(),
-                CustomerContext.listCustomers(),
-                WarehouseContext.listWarehouses(),
-            ])
-
-            if (responses.some((response) => !response[0])) {
-                return router.push('/500')
-            }
-
-            if (responses[0][0]) {
-                setHasAvailableProducts(
-                    responses[0][1].some((product) => product.published)
-                )
-            }
+            const customersRes = await CustomerContext.listCustomers()
+            if (!customersRes[0]) return router.push('/500')
         }
 
         init()
     }, [router, isEditPage])
+
+    useEffect(() => {
+        if (ProductContext.productsError || WarehouseContext.warehousesError) {
+            router.push('/500')
+        }
+    }, [ProductContext.productsError, WarehouseContext.warehousesError])
+
+    useEffect(() => {
+        if (!ProductContext.products) return
+        setHasAvailableProducts(
+            ProductContext.products.some((product) => product.published)
+        )
+    }, [ProductContext.products])
+
+    useEffect(() => {
+        return () => {
+            invalidateCatalog(queryClient)
+        }
+    }, [queryClient])
 
     return (
         <>

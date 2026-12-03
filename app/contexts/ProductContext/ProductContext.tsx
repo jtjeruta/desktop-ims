@@ -1,20 +1,58 @@
 import React, { useMemo, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as ProductsAPI from '../../apis/ProductAPI'
 import * as VariantsAPI from '../../apis/VariantAPI'
+import {
+    invalidateCatalog,
+    productsQueryKey,
+} from '../../lib/catalog-query'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
- 
 const ProductContext = React.createContext<Types.Context | any>({})
+
+async function fetchProducts() {
+    const response = await ProductsAPI.listProducts()
+    if (!response[0]) throw new Error('Failed to list products')
+    return response[1]
+}
 
 const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
     const AppContext = useAppContext()
-    const [products, setProducts] = useState<Types.Product[] | null>(null)
+    const queryClient = useQueryClient()
+    const productsQuery = useQuery({
+        queryKey: productsQueryKey,
+        queryFn: fetchProducts,
+    })
     const [product, setProduct] = useState<Types.Product | null>(null)
     const [variantToDelete, setVariantToDelete] =
         useState<Types.Variant | null>(null)
+
+    const products = productsQuery.data ?? null
+
+    const setProducts: Types.Context['setProducts'] = (value) => {
+        queryClient.setQueryData<Types.Product[] | null>(
+            productsQueryKey,
+            (current) => {
+                const prev = current ?? null
+                return typeof value === 'function' ? value(prev) : value
+            }
+        )
+    }
+
+    const listProducts: Types.ListProducts = async () => {
+        try {
+            const data = await queryClient.fetchQuery({
+                queryKey: productsQueryKey,
+                queryFn: fetchProducts,
+            })
+            return [true, data]
+        } catch {
+            return [false, 'Failed to list products']
+        }
+    }
 
     const createProduct: Types.CreateProduct = async (productDoc) => {
         const key = 'add-product'
@@ -27,7 +65,7 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        setProducts((prev) => [...(prev || []), response[1]])
+        invalidateCatalog(queryClient)
         return [true, response[1]]
     }
 
@@ -42,32 +80,12 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        // update products
-        setProducts((prev) =>
-            (prev || []).map((product) => {
-                if (product.id !== id) return product
-                return response[1]
-            })
-        )
-
-        // update current product details
         if (id === product?.id) {
             setProduct(response[1])
         }
 
+        invalidateCatalog(queryClient)
         return [true, response[1]]
-    }
-
-    const listProducts: Types.ListProducts = async () => {
-        const key = 'list-products'
-
-        AppContext.addLoading(key)
-        const response = await ProductsAPI.listProducts()
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-        setProducts(response[1])
-        return response
     }
 
     const getProduct: Types.GetProduct = async (id) => {
@@ -97,21 +115,12 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        // update products
-        setProducts((prev) =>
-            (prev || []).map((product) => {
-                if (product.id !== productId) return product
-                const variants = [...product.variants, response[1]]
-                return { ...product, variants }
-            })
-        )
-
-        // update current product details
         if (productId === product?.id) {
             const variants = [...product.variants, response[1]]
             setProduct({ ...product, variants })
         }
 
+        invalidateCatalog(queryClient)
         return [true, response[1]]
     }
 
@@ -131,17 +140,6 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1]]
         }
 
-        // update products
-        setProducts((prev) =>
-            (prev || []).map((product) => {
-                const variants = product.variants.filter(
-                    (variant) => variant.id !== variantId
-                )
-                return { ...product, variants }
-            })
-        )
-
-        // update current product details
         if (product) {
             const variants = product.variants.filter(
                 (variant) => variant.id !== variantId
@@ -149,6 +147,7 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             setProduct({ ...product, variants })
         }
 
+        invalidateCatalog(queryClient)
         return [true]
     }
 
@@ -161,19 +160,11 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
         if (!response[0]) return response
 
-        // update products
-        setProducts((prev) =>
-            (prev || []).map((p) => {
-                if (p.id === productId) return response[1]
-                return p
-            })
-        )
-
-        // update current product details
         if (product?.id === productId) {
             setProduct(response[1])
         }
 
+        invalidateCatalog(queryClient)
         return response
     }
 
@@ -186,6 +177,8 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             listProducts,
             product,
             products,
+            productsLoading: productsQuery.isPending,
+            productsError: productsQuery.isError,
             setProduct,
             setProducts,
             setVariantToDelete,
@@ -193,7 +186,7 @@ const ProductContextProvider: React.FC<{ children: React.ReactNode }> = ({
             updateProduct,
             variantToDelete,
         }),
-        [products, product, variantToDelete]
+        [products, product, variantToDelete, productsQuery.isPending, productsQuery.isError]
     )
 
     return (

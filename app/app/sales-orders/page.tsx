@@ -1,14 +1,13 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ActionButton } from '../../components/ActionButton/ActionButton'
 import Button from '../../components/Button/Button'
 import Card from '../../components/Card/Card'
 import SearchBar from '../../components/SearchBar/SearchBar'
 import Table from '../../components/Table/Table'
 import UserLayout from '../../components/UserLayout/UserLayout'
-import { useAppContext } from '../../contexts/AppContext/AppContext'
 import {
     SalesOrderContextProvider,
     useSalesOrderContext,
@@ -18,7 +17,6 @@ import { compare, escapeRegExp } from '../../utils'
 import { formatDate } from '../../utils/date-utils'
 
 const SalesOrdersPageContent = () => {
-    const AppContext = useAppContext()
     const SalesOrderContext = useSalesOrderContext()
     const router = useRouter()
     const [search, setSearch] = useState<string>('')
@@ -37,17 +35,9 @@ const SalesOrdersPageContent = () => {
         (a, b) => -compare(a.orderDate ?? 0, b.orderDate ?? 0)
     )
 
-    useLayoutEffect(() => {
-        async function init() {
-            const response = await SalesOrderContext.listOrders()
-
-            if (!response[0]) {
-                return router.push('/500')
-            }
-        }
-
-        init()
-    }, [])
+    useEffect(() => {
+        if (SalesOrderContext.ordersError) router.push('/500')
+    }, [SalesOrderContext.ordersError])
 
     return (
         <UserLayout>
@@ -72,7 +62,7 @@ const SalesOrdersPageContent = () => {
                     page={page}
                     handlePageChange={(newPage) => setPage(newPage)}
                     rows={sortedOrders}
-                    loading={AppContext.isLoading('list-sales-orders')}
+                    loading={SalesOrderContext.ordersLoading}
                     columns={[
                         {
                             title: 'Order Date',

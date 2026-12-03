@@ -2,6 +2,18 @@ const { ProductView } = require('./product-view')
 const { VendorView } = require('./vendor-view')
 const { WarehouseView } = require('./warehouse-view')
 
+module.exports.PurchaseOrderSummariesView = (documents) => {
+    return documents.map((document) => ({
+        id: document.id,
+        vendor: document.vendor ? VendorView(document.vendor) : null,
+        total: document.total,
+        createdAt: document.createdAt,
+        remarks: document.remarks,
+        orderDate: document.orderDate,
+        invoiceNumber: document.invoiceNumber,
+    }))
+}
+
 module.exports.PurchaseOrdersView = (documents) => {
     return documents.map((document) => this.PurchaseOrderView(document))
 }

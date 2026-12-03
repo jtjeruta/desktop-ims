@@ -103,8 +103,6 @@ const TransferStockDialog: FC<Props> = (props) => {
                 title: 'Stock transferred!',
                 type: 'success',
             })
-            WarehouseContext.setWarehouses(null)
-            WarehouseContext.listWarehouses()
         } else if (response[1].message) {
             methods.setError('amount', {
                 type: 'custom',

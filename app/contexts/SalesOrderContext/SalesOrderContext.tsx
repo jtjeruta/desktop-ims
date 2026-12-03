@@ -1,17 +1,30 @@
 import React, { useMemo, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from '../../lib/dayjs'
 import * as SalesOrdersAPI from '../../apis/SalesOrderAPI'
 import { useAppContext } from '../AppContext/AppContext'
 import * as Types from './types'
 
- 
+const salesOrdersQueryKey = ['sales-orders'] as const
+
+async function fetchSalesOrders() {
+    const response = await SalesOrdersAPI.listSalesOrders()
+    if (!response[0]) throw new Error('Failed to list sales orders')
+    return response[1]
+}
+
 const SalesOrderContext = React.createContext<Types.Context | any>({})
 
 const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
     const AppContext = useAppContext()
-    const [orders, setOrders] = useState<Types.SalesOrder[] | null>(null)
+    const queryClient = useQueryClient()
+    const ordersQuery = useQuery({
+        queryKey: salesOrdersQueryKey,
+        queryFn: fetchSalesOrders,
+    })
+    const orders = ordersQuery.data ?? null
     const [selectedOrder, setSelectedOrder] = useState<Types.SalesOrder | null>(
         null
     )
@@ -45,7 +58,7 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
             type: 'success',
         })
 
-        setOrders((prev) => [...(prev || []), response[1]])
+        queryClient.invalidateQueries({ queryKey: salesOrdersQueryKey })
         return [true, response[1]]
     }
 
@@ -68,13 +81,7 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
             return [false, response[1].data]
         }
 
-        // update orders
-        setOrders((prev) =>
-            (prev || []).map((salesOrder) => {
-                if (salesOrder.id !== id) return salesOrder
-                return response[1]
-            })
-        )
+        queryClient.invalidateQueries({ queryKey: salesOrdersQueryKey })
 
         if (id === selectedOrder?.id) {
             setSelectedOrder(response[1])
@@ -89,16 +96,15 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     const listOrders: Types.ListSalesOrders = async () => {
-        const key = 'list-sales-orders'
-
-        AppContext.addLoading(key)
-        const response = await SalesOrdersAPI.listSalesOrders()
-        AppContext.removeLoading(key)
-
-        if (!response[0]) return response
-
-        setOrders(response[1])
-        return response
+        try {
+            const data = await queryClient.fetchQuery({
+                queryKey: salesOrdersQueryKey,
+                queryFn: fetchSalesOrders,
+            })
+            return [true, data]
+        } catch {
+            return [false, 'Failed to list sales orders']
+        }
     }
 
     const getOrder: Types.GetSalesOrder = async (id) => {
@@ -121,12 +127,17 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
         const response = await SalesOrdersAPI.deleteSalesOrder(id)
         AppContext.removeLoading(key)
 
+        if (response[0]) {
+            queryClient.invalidateQueries({ queryKey: salesOrdersQueryKey })
+        }
         return response
     }
 
     const value: Types.Context = useMemo(
         () => ({
             orders,
+            ordersLoading: ordersQuery.isPending,
+            ordersError: ordersQuery.isError,
             selectedOrder,
             draftOrder,
             createOrder,
@@ -137,7 +148,7 @@ const SalesOrderContextProvider: React.FC<{ children: React.ReactNode }> = ({
             setDraftOrder,
             deleteOrder,
         }),
-        [orders, selectedOrder, draftOrder]
+        [orders, ordersQuery.isPending, ordersQuery.isError, selectedOrder, draftOrder]
     )
 
     return (

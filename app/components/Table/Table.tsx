@@ -58,7 +58,7 @@ const Table: FC<Props> = (props) => {
         })
     }
 
-    const sortedRows = props.rows.sort(sort.sort)
+    const sortedRows = [...props.rows].sort(sort.sort)
     const filteredRows = sortedRows.filter(
         (row, index) =>
             index + 1 >= props.page * ITEMS_PER_TABLE + 1 &&

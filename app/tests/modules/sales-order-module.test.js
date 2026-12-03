@@ -132,6 +132,11 @@ describe('Module: List SalesOrders', () => {
         expect(salesOrders[1][0].products[0].product.name).to.equal(
             testdata.product1.name
         )
+
+        const summaries = await SalesOrdersModule.listSalesOrderSummaries()
+        expect(summaries[0]).to.equal(200)
+        expect(summaries[1][0].customer.name).to.equal(testdata.customer1.name)
+        expect(summaries[1][0].products).to.equal(undefined)
     })
 })
 
