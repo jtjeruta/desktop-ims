@@ -64,7 +64,7 @@ describe('Modules: Update Warehouse', () => {
 
     it('Success: update warehouse using correct data', async () => {
         const createdWarehouse = await WarehousesModule.updateWarehouse(
-            createdWarehouses.warehouse1._id,
+            createdWarehouses.warehouse1.id,
             { name: 'Updated Name' }
         )
 
@@ -74,7 +74,7 @@ describe('Modules: Update Warehouse', () => {
 
     it('Fail: update warehouse using invalid data', async () => {
         const updatedWarehouse = await WarehousesModule.updateWarehouse(
-            createdWarehouses.warehouse1._id,
+            createdWarehouses.warehouse1.id,
             {
                 name: null,
                 quantity: -2,
@@ -89,7 +89,7 @@ describe('Modules: Update Warehouse', () => {
 
     it('Fail: update warehouse using duplicate name', async () => {
         const updatedWarehouse = await WarehousesModule.updateWarehouse(
-            createdWarehouses.warehouse1._id,
+            createdWarehouses.warehouse1.id,
             {
                 ...testdata.warehouse2,
             }
@@ -112,7 +112,7 @@ describe('Modules: sDelete Warehouse By ID', () => {
 
     it('Success: delete warehouse using id', async () => {
         const deleteVaraint = await WarehousesModule.deleteWarehouseById(
-            createdWarehouse._id
+            createdWarehouse.id
         )
         expect(deleteVaraint).to.deep.equal([200])
     })
@@ -130,7 +130,7 @@ describe('Modules: Get Warehouse By ID', () => {
 
     it('Success: get warehouse using correct id', async () => {
         const res = await WarehousesModule.getWarehouseById(
-            createdWarehouse._id
+            createdWarehouse.id
         )
         expect(res[0]).to.equal(200)
         expect(res[1].name).to.equal(createdWarehouse.name)
@@ -157,7 +157,7 @@ describe('Modules: Update Warehouse Product', () => {
         const warehouse = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
-                products: [{ source: product1._id, stock: 0 }],
+                products: [{ source: product1.id, stock: 0 }],
             })
         )[1]
 
@@ -168,22 +168,22 @@ describe('Modules: Update Warehouse Product', () => {
 
     it('Success: set stock of pre-existing product to 10', async () => {
         const res = await WarehousesModule.updateWarehouseProduct(
-            created.warehouse._id,
-            created.product1._id,
+            created.warehouse.id,
+            created.product1.id,
             10
         )
 
         expect(res[0]).to.equal(200)
         expect(res[1].products[0].stock).to.equal(10)
-        expect(res[1].products[0].source._id.toString()).to.equal(
-            created.product1._id.toString()
+        expect(res[1].products[0].source.id.toString()).to.equal(
+            created.product1.id.toString()
         )
     })
 
     it('Success: add product and set stock to 10', async () => {
         const res = await WarehousesModule.updateWarehouseProduct(
-            created.warehouse._id,
-            created.product2._id,
+            created.warehouse.id,
+            created.product2.id,
             10
         )
         expect(res[0]).to.equal(200)

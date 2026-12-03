@@ -1,6 +1,6 @@
 const { expect } = require('chai')
 const request = require('../client')
-const dayjs = require('../../lib/dayjs')
+const dayjs = require('../../lib/clock')
 
 const setup = require('../setup')
 const { login } = require('../helpers')
@@ -214,7 +214,7 @@ describe('Controller: list product sales reports', () => {
         data.warehouse1 = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
-                products: [{ source: data.product1._id, stock: 40 }],
+                products: [{ source: data.product1.id, stock: 40 }],
             })
         )[1]
     })
@@ -232,7 +232,7 @@ describe('Controller: list product sales reports', () => {
                     products: [
                         {
                             id: item.id,
-                            product: data.product1._id,
+                            product: data.product1.id,
                             quantity: item.qty,
                             itemPrice: item.price,
                             variant: {
@@ -268,7 +268,7 @@ describe('Controller: list product sales reports', () => {
         })
 
         const updateRes = await request()
-            .put(`/api/v1/products/${data.product1._id}`)
+            .put(`/api/v1/products/${data.product1.id}`)
             .send({ sellingPrice: 550 })
             .set('Authorization', token)
 
@@ -281,21 +281,21 @@ describe('Controller: list product sales reports', () => {
                 qty: 10,
                 price: 550,
                 variantQty: 1,
-                product: data.product1._id,
+                product: data.product1.id,
             },
             {
                 id: '2',
                 qty: 10,
                 price: 600,
                 variantQty: 2,
-                product: data.product1._id,
+                product: data.product1.id,
             },
             {
                 id: '3',
                 qty: 3,
                 price: 650,
                 variantQty: 10,
-                product: data.product1._id,
+                product: data.product1.id,
             },
 
             // [(550 * 10) + (600 * 10) + (650 * 30) + (500 * 440)] / (50 + 440)
@@ -381,7 +381,7 @@ describe('Controller: list product purchases reports', () => {
         data.warehouse1 = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
-                products: [{ source: data.product1._id, stock: 60 }],
+                products: [{ source: data.product1.id, stock: 60 }],
             })
         )[1]
     })
@@ -399,7 +399,7 @@ describe('Controller: list product purchases reports', () => {
                     products: [
                         {
                             id: item.id,
-                            product: data.product1._id,
+                            product: data.product1.id,
                             quantity: item.qty,
                             itemPrice: item.price,
                             originalItemPrice: 500,
@@ -411,7 +411,7 @@ describe('Controller: list product purchases reports', () => {
                     ],
                     orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
-                    vendor: data.vendor1._id,
+                    vendor: data.vendor1.id,
                 })
             )
         )
@@ -437,7 +437,7 @@ describe('Controller: list product purchases reports', () => {
         })
 
         const updateRes = await request()
-            .put(`/api/v1/products/${data.product1._id}`)
+            .put(`/api/v1/products/${data.product1.id}`)
             .send({ costPrice: 550 })
             .set('Authorization', token)
 
@@ -450,21 +450,21 @@ describe('Controller: list product purchases reports', () => {
                 qty: 10,
                 price: 550,
                 variantQty: 1,
-                product: data.product1._id,
+                product: data.product1.id,
             },
             {
                 id: '2',
                 qty: 10,
                 price: 600,
                 variantQty: 2,
-                product: data.product1._id,
+                product: data.product1.id,
             },
             {
                 id: '3',
                 qty: 3,
                 price: 650,
                 variantQty: 10,
-                product: data.product1._id,
+                product: data.product1.id,
             },
 
             {
@@ -507,7 +507,7 @@ describe('Controller: list product purchases reports', () => {
                     ],
                     orderDate: dayjs().subtract(1, 'minute').unix(),
                     invoiceNumber: 'invoice-number-1',
-                    vendor: data.vendor1._id,
+                    vendor: data.vendor1.id,
                 })
             )
         )

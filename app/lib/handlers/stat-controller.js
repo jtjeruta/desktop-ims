@@ -1,4 +1,4 @@
-const dayjs = require('../dayjs')
+const dayjs = require('../clock')
 const SalesOrderModule = require('../modules/sales-orders-module')
 const PurchaseOrderModule = require('../modules/purchase-orders-module')
 const ProductModule = require('../modules/products-module')
@@ -7,10 +7,13 @@ const ExpenseModule = require('../modules/expenses-module')
 const ReceivableModule = require('../modules/receivables-module')
 
 module.exports.getTotalProductSales = async (req) => {
-    const { startDate, endDate } = getDateRangeFromQuery(req.query)
+    const range = dateRangeOrError(req.query)
+    if (range instanceof Response) return range
+    const { startDate, endDate } = range
 
     const salesOrdersRes = await SalesOrderModule.listSalesOrders({
-        orderDate: { $gte: startDate, $lte: endDate },
+        startDate,
+        endDate,
     })
 
     if (salesOrdersRes[0] !== 200) {
@@ -22,10 +25,13 @@ module.exports.getTotalProductSales = async (req) => {
 }
 
 module.exports.getTotalProductPurchases = async (req) => {
-    const { startDate, endDate } = getDateRangeFromQuery(req.query)
+    const range = dateRangeOrError(req.query)
+    if (range instanceof Response) return range
+    const { startDate, endDate } = range
 
     const purchaseOrdersRes = await PurchaseOrderModule.listPurchaseOrders({
-        orderDate: { $gte: startDate, $lte: endDate },
+        startDate,
+        endDate,
     })
 
     if (purchaseOrdersRes[0] !== 200) {
@@ -40,10 +46,13 @@ module.exports.getTotalProductPurchases = async (req) => {
 }
 
 module.exports.getTotalExpenses = async (req) => {
-    const { startDate, endDate } = getDateRangeFromQuery(req.query)
+    const range = dateRangeOrError(req.query)
+    if (range instanceof Response) return range
+    const { startDate, endDate } = range
 
     const expensesRes = await ExpenseModule.listExpenses({
-        date: { $gte: startDate, $lte: endDate },
+        startDate,
+        endDate,
     })
 
     if (expensesRes[0] !== 200) {
@@ -58,20 +67,35 @@ module.exports.getTotalExpenses = async (req) => {
 }
 
 const getDateRangeFromQuery = (query) => {
-    return {
-        startDate: +(query.startDate ?? dayjs().startOf('month').unix()),
-        endDate: +(query.endDate ?? dayjs().endOf('day').unix()),
+    const startDate =
+        query.startDate == null
+            ? dayjs().startOf('month').unix()
+            : Number(query.startDate)
+    const endDate =
+        query.endDate == null ? dayjs().endOf('day').unix() : Number(query.endDate)
+    if (!Number.isFinite(startDate) || !Number.isFinite(endDate)) return null
+    return { startDate, endDate }
+}
+
+const dateRangeOrError = (query) => {
+    const range = getDateRangeFromQuery(query)
+    if (!range) {
+        return Response.json({ message: 'Invalid date range.' }, { status: 400 })
     }
+    return range
 }
 
 module.exports.listProductPurchaseReports = async (req) => {
     try {
-        const { startDate, endDate } = getDateRangeFromQuery(req.query)
+        const range = dateRangeOrError(req.query)
+        if (range instanceof Response) return range
+        const { startDate, endDate } = range
 
         const [purchaseOrdersRes, productsRes, warehousesRes] =
             await Promise.all([
                 PurchaseOrderModule.listPurchaseOrders({
-                    orderDate: { $gte: startDate, $lte: endDate },
+                    startDate,
+                    endDate,
                 }),
                 ProductModule.listProducts(),
                 WarehouseModule.listWarehouses(),
@@ -95,7 +119,7 @@ module.exports.listProductPurchaseReports = async (req) => {
                     const warehouseStocks = warehousesRes[1].reduce(
                         (acc, wh) => {
                             wh.products.forEach((whp) => {
-                                if (!whp.source._id.equals(product.product?.id))
+                                if (String(whp.source?.id) !== String(product.product?.id))
                                     return
                                 acc += whp.stock
                             })
@@ -107,18 +131,19 @@ module.exports.listProductPurchaseReports = async (req) => {
 
                     const foundVariant = acc.find((variant) => {
                         return (
-                            variant.productId.equals(product.product._id) &&
+                            String(variant.productId) === String(product.product.id) &&
                             variant.variant === product.variant.name
                         )
                     }) ?? {
                         sku: product.product.sku,
-                        productId: product.product._id,
+                        productId: product.product.id,
                         productName: product.product.name,
                         variant: product.variant.name,
                         price: product.itemPrice,
                         originalPrice: product.product?.costPrice ?? 0,
                         currentStock:
                             (product.product?.stock ?? 0) + warehouseStocks,
+                        createdAt: product.product?.createdAt ?? 0,
                         items: [],
                     }
 
@@ -132,7 +157,8 @@ module.exports.listProductPurchaseReports = async (req) => {
                     acc = acc.filter(
                         (v) =>
                             !(
-                                v.productId.equals(foundVariant.productId) &&
+                                String(v.productId) ===
+                                    String(foundVariant.productId) &&
                                 v.variant === foundVariant.variant
                             )
                     )
@@ -153,9 +179,15 @@ module.exports.listProductPurchaseReports = async (req) => {
                     0
                 )
 
-                const id = variant.productId.toString() + variant.variant
+                const id = String(variant.productId) + variant.variant
                 return { ...variant, aveCost, qty: totalQty, id }
             })
+            .sort(
+                (a, b) =>
+                    a.createdAt - b.createdAt ||
+                    String(a.productId).localeCompare(String(b.productId))
+            )
+            .map(({ createdAt, ...variant }) => variant)
 
         return Response.json({ purchaseReports }, { status: 200 })
     } catch {
@@ -165,11 +197,14 @@ module.exports.listProductPurchaseReports = async (req) => {
 
 module.exports.listProductSalesReports = async (req) => {
     try {
-        const { startDate, endDate } = getDateRangeFromQuery(req.query)
+        const range = dateRangeOrError(req.query)
+        if (range instanceof Response) return range
+        const { startDate, endDate } = range
 
         const [salesOrdersRes, productsRes, warehousesRes] = await Promise.all([
             SalesOrderModule.listSalesOrders({
-                orderDate: { $gte: startDate, $lte: endDate },
+                startDate,
+                endDate,
             }),
             ProductModule.listProducts(),
             WarehouseModule.listWarehouses(),
@@ -193,7 +228,7 @@ module.exports.listProductSalesReports = async (req) => {
                     const warehouseStocks = warehousesRes[1].reduce(
                         (acc, wh) => {
                             wh.products.forEach((whp) => {
-                                if (!whp.source._id.equals(product.product?.id))
+                                if (String(whp.source?.id) !== String(product.product?.id))
                                     return
                                 acc += whp.stock
                             })
@@ -205,18 +240,19 @@ module.exports.listProductSalesReports = async (req) => {
 
                     const foundVariant = acc.find((variant) => {
                         return (
-                            variant.productId.equals(product.product._id) &&
+                            String(variant.productId) === String(product.product.id) &&
                             variant.variant === product.variant.name
                         )
                     }) ?? {
                         sku: product.product.sku,
-                        productId: product.product._id,
+                        productId: product.product.id,
                         productName: product.product.name,
                         variant: product.variant.name,
                         price: product.itemPrice,
                         originalPrice: product.product?.sellingPrice ?? 0,
                         currentStock:
                             (product.product?.stock ?? 0) + warehouseStocks,
+                        createdAt: product.product?.createdAt ?? 0,
                         items: [],
                     }
 
@@ -230,7 +266,7 @@ module.exports.listProductSalesReports = async (req) => {
                     acc = acc.filter(
                         (v) =>
                             !(
-                                v.productId.equals(foundVariant.productId) &&
+                                String(v.productId) === String(foundVariant.productId) &&
                                 v.variant === foundVariant.variant
                             )
                     )
@@ -251,9 +287,15 @@ module.exports.listProductSalesReports = async (req) => {
                     0
                 )
 
-                const id = variant.productId.toString() + variant.variant
+                const id = String(variant.productId) + variant.variant
                 return { ...variant, avePrice, qty: totalQty, id }
             })
+            .sort(
+                (a, b) =>
+                    a.createdAt - b.createdAt ||
+                    String(a.productId).localeCompare(String(b.productId))
+            )
+            .map(({ createdAt, ...variant }) => variant)
 
         return Response.json({ salesReports }, { status: 200 })
     } catch {
@@ -262,10 +304,13 @@ module.exports.listProductSalesReports = async (req) => {
 }
 
 module.exports.getTotalReceivables = async (req) => {
-    const { startDate, endDate } = getDateRangeFromQuery(req.query)
+    const range = dateRangeOrError(req.query)
+    if (range instanceof Response) return range
+    const { startDate, endDate } = range
 
     const receivablesRes = await ReceivableModule.listReceivables({
-        date: { $gte: startDate, $lte: endDate },
+        startDate,
+        endDate,
     })
 
     if (receivablesRes[0] !== 200) {

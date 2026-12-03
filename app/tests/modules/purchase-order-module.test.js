@@ -27,17 +27,17 @@ describe('Module: Create Purchase Order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
-                        warehouse: warehouse._id,
+                        warehouse: warehouse.id,
                         variant: {
                             name: 'Test Variant',
                             quantity: 10,
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -76,17 +76,17 @@ describe('Module: List PurchaseOrders', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
-                    warehouse: warehouse._id,
+                    warehouse: warehouse.id,
                     variant: {
                         name: 'Test Variant',
                         quantity: 10,
                     },
                 },
             ],
-            vendor: vendor._id,
+            vendor: vendor.id,
             orderDate: 12345,
             invoiceNumber: 'invoice-number',
         })
@@ -120,17 +120,17 @@ describe('Module: Get PurchaseOrder by id', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
-                        warehouse: warehouse._id,
+                        warehouse: warehouse.id,
                         variant: {
                             name: 'Test Variant',
                             quantity: 10,
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -139,11 +139,11 @@ describe('Module: Get PurchaseOrder by id', () => {
 
     it('Success: given correct id', async () => {
         const foundPurchaseOrder =
-            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder._id)
+            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder.id)
 
         expect(foundPurchaseOrder[0]).to.equal(200)
-        expect(foundPurchaseOrder[1]._id.toString()).to.equal(
-            purchaseOrder._id.toString()
+        expect(foundPurchaseOrder[1].id.toString()).to.equal(
+            purchaseOrder.id.toString()
         )
         expect(foundPurchaseOrder[1].vendor.name).to.equal(
             testdata.vendor1.name
@@ -183,17 +183,17 @@ describe('Module: Update PurchaseOrder', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product1._id,
+                        product: product1.id,
                         quantity: 100,
                         itemPrice: 10,
-                        warehouse: warehouse._id,
+                        warehouse: warehouse.id,
                         variant: {
                             name: 'Test Variant',
                             quantity: 10,
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -202,15 +202,15 @@ describe('Module: Update PurchaseOrder', () => {
 
     it('Success: using correct data', async () => {
         const updatedPurchaseOrder =
-            await PurchaseOrdersModule.updatePurchaseOrder(purchaseOrder._id, {
+            await PurchaseOrdersModule.updatePurchaseOrder(purchaseOrder.id, {
                 products: [
                     ...purchaseOrder.products,
                     {
                         id: 'test_product_2',
-                        product: product2._id,
+                        product: product2.id,
                         quantity: 200,
                         itemPrice: 20,
-                        warehouse: warehouse._id,
+                        warehouse: warehouse.id,
                         variant: {
                             name: 'Test Variant',
                             quantity: 10,
@@ -232,7 +232,7 @@ describe('Module: Update PurchaseOrder', () => {
 
     it('Fail: using invalid data', async () => {
         const updatedPurchaseOrder =
-            await PurchaseOrdersModule.updatePurchaseOrder(purchaseOrder._id, {
+            await PurchaseOrdersModule.updatePurchaseOrder(purchaseOrder.id, {
                 products: [],
                 vendor: null,
             })
@@ -262,7 +262,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         variant: {
@@ -271,7 +271,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -298,7 +298,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -308,7 +308,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -326,7 +326,7 @@ describe('Module: Apply Product Stock Changes', () => {
         expect(alteredProduct.stock).to.equal(0)
 
         const alteredWarehouse = (
-            await WarehousesModule.getWarehouseById(warehouse._id)
+            await WarehousesModule.getWarehouseById(warehouse.id)
         )[1]
 
         expect(alteredWarehouse.products[0].stock).to.equal(1000)
@@ -338,7 +338,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse: null,
@@ -348,7 +348,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -375,7 +375,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -385,7 +385,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -403,7 +403,7 @@ describe('Module: Apply Product Stock Changes', () => {
         expect(alteredProduct.stock).to.equal(0)
 
         const alteredWarehouse = (
-            await WarehousesModule.getWarehouseById(warehouse._id)
+            await WarehousesModule.getWarehouseById(warehouse.id)
         )[1]
         expect(alteredWarehouse.products[0].stock).to.equal(-1000)
     })
@@ -425,17 +425,17 @@ describe('Module: Delete Purchase Order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
-                        warehouse: warehouse._id,
+                        warehouse: warehouse.id,
                         variant: {
                             name: 'Test Variant',
                             quantity: 10,
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -445,10 +445,10 @@ describe('Module: Delete Purchase Order', () => {
     it('Success: using correct data', async () => {
         const deletedPurchaseOrder =
             await PurchaseOrdersModule.deletePurchaseOrderById(
-                purchaseOrder._id
+                purchaseOrder.id
             )
         const getPurchaseOrder =
-            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder._id)
+            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder.id)
 
         expect(deletedPurchaseOrder[0]).to.equal(200)
         expect(getPurchaseOrder[0]).to.equal(404)

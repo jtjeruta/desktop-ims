@@ -51,7 +51,7 @@ describe('Create warehouse', () => {
             .set('Authorization', token)
 
         await request()
-            .put(`/api/v1/products/${createdProduct._id}/transfer-stock`)
+            .put(`/api/v1/products/${createdProduct.id}/transfer-stock`)
             .send({
                 transferFrom: 'store',
                 transferTo: warehouse.id,
@@ -66,7 +66,7 @@ describe('Create warehouse', () => {
         expect(res.statusCode).to.equal(200)
         expect(res.body.warehouse.name).to.equal(testdata.warehouse1.name)
         expect(res.body.warehouse.products[0].source.id.toString()).to.equal(
-            createdProduct._id.toString()
+            createdProduct.id.toString()
         )
         expect(res.body.warehouse.products[0].stock).to.equal(10)
     })
@@ -136,7 +136,7 @@ describe('Delete warehouse', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/warehouses/${createdWarehouses.warehouse1._id}`)
+            .delete(`/api/v1/warehouses/${createdWarehouses.warehouse1.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -150,7 +150,7 @@ describe('Delete warehouse', () => {
         }).then(({ token }) => {
             request()
                 .delete(
-                    `/api/v1/warehouses/${createdWarehouses.warehouse1._id}`
+                    `/api/v1/warehouses/${createdWarehouses.warehouse1.id}`
                 )
                 .set('Authorization', token)
                 .then((res) => {
@@ -166,7 +166,7 @@ describe('Delete warehouse', () => {
 
     it('Fail: run as unauthorized', (done) => {
         request()
-            .delete(`/api/v1/warehouses/${createdWarehouses.warehouse1._id}`)
+            .delete(`/api/v1/warehouses/${createdWarehouses.warehouse1.id}`)
             .then((res) => {
                 expect(res.statusCode).to.equal(401)
                 expect(res.body).to.deep.equal({

@@ -58,12 +58,12 @@ describe('Module: Get Customer by id', () => {
         )
 
         const foundCustomer = await CustomersModule.getCustomerById(
-            createdCustomer[1]._id
+            createdCustomer[1].id
         )
 
         expect(foundCustomer[0]).to.equal(200)
-        expect(foundCustomer[1]._id.toString()).to.equal(
-            createdCustomer[1]._id.toString()
+        expect(foundCustomer[1].id.toString()).to.equal(
+            createdCustomer[1].id.toString()
         )
     })
 
@@ -84,7 +84,7 @@ describe('Module: Update Customer', () => {
             testdata.customer1
         )
         const updatedCustomer = await CustomersModule.updateCustomer(
-            createdCustomer[1]._id,
+            createdCustomer[1].id,
             testdata.customer2
         )
 
@@ -100,7 +100,7 @@ describe('Module: Update Customer', () => {
             testdata.customer1
         )
         const updatedCustomer = await CustomersModule.updateCustomer(
-            createdCustomer[1]._id,
+            createdCustomer[1].id,
             {
                 name: '',
             }
@@ -118,7 +118,7 @@ describe('Module: Update Customer', () => {
             testdata.customer2
         )
         const updatedCustomer = await CustomersModule.updateCustomer(
-            createdCustomer[1]._id,
+            createdCustomer[1].id,
             testdata.customer1
         )
 

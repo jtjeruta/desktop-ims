@@ -6,7 +6,7 @@ module.exports.ExpensesView = (expenseDocuments) => {
 
 module.exports.ExpenseView = (expenseDocument) => {
     return {
-        id: expenseDocument._id,
+        id: expenseDocument.id,
         name: expenseDocument.name,
         description: expenseDocument.description,
         date: expenseDocument.date,

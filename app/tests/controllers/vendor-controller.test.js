@@ -147,7 +147,7 @@ describe('Controller: Update vendor', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/vendors/${vendor._id}`)
+            .put(`/api/v1/vendors/${vendor.id}`)
             .send(testdata.vendor2)
             .set('Authorization', token)
 
@@ -165,7 +165,7 @@ describe('Controller: Update vendor', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/vendors/${vendor._id}`)
+            .put(`/api/v1/vendors/${vendor.id}`)
             .send({ name: '' })
             .set('Authorization', token)
 
@@ -182,7 +182,7 @@ describe('Controller: Update vendor', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/vendors/${vendor._id}`)
+            .put(`/api/v1/vendors/${vendor.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -192,7 +192,7 @@ describe('Controller: Update vendor', () => {
     })
 
     it('Fail: run as unauthorized', async () => {
-        const res = await request().put(`/api/v1/vendors/${vendor._id}`)
+        const res = await request().put(`/api/v1/vendors/${vendor.id}`)
 
         expect(res.statusCode).to.equal(401)
         expect(res.body).to.deep.equal({
@@ -219,7 +219,7 @@ describe('Controller: Archive vendor', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/vendors/${vendor._id}`)
+            .delete(`/api/v1/vendors/${vendor.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -233,7 +233,7 @@ describe('Controller: Archive vendor', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/vendors/${vendor._id}`)
+            .delete(`/api/v1/vendors/${vendor.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -243,7 +243,7 @@ describe('Controller: Archive vendor', () => {
     })
 
     it('Fail: run as unauthorized', async () => {
-        const res = await request().delete(`/api/v1/vendors/${vendor._id}`)
+        const res = await request().delete(`/api/v1/vendors/${vendor.id}`)
 
         expect(res.statusCode).to.equal(401)
         expect(res.body).to.deep.equal({

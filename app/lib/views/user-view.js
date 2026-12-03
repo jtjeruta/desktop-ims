@@ -4,7 +4,7 @@ module.exports.UsersView = (userDocuments) => {
 
 module.exports.UserView = (userDocument) => {
     return {
-        id: userDocument._id,
+        id: userDocument.id,
         username: userDocument.username,
         firstName: userDocument.firstName,
         lastName: userDocument.lastName,

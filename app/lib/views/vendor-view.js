@@ -6,7 +6,7 @@ module.exports.VendorsView = (vendorDocuments) => {
 
 module.exports.VendorView = (vendorDocument) => {
     return {
-        id: vendorDocument._id,
+        id: vendorDocument.id,
         name: vendorDocument.name,
         email: vendorDocument.email,
         phone: vendorDocument.phone,

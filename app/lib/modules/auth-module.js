@@ -9,7 +9,7 @@ const getSecret = () => {
 }
 
 module.exports.generateAccessToken = (user) => {
-    return jwt.sign({ id: user._id.toString() }, getSecret(), {
+    return jwt.sign({ id: String(user.id || user._id) }, getSecret(), {
         expiresIn: '2 days',
         algorithm: 'HS256',
     })

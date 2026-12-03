@@ -6,7 +6,7 @@ module.exports.CustomersView = (customerDocuments) => {
 
 module.exports.CustomerView = (customerDocument) => {
     return {
-        id: customerDocument._id,
+        id: customerDocument.id,
         name: customerDocument.name,
         email: customerDocument.email,
         phone: customerDocument.phone,

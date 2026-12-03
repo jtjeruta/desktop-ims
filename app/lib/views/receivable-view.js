@@ -6,7 +6,7 @@ module.exports.ReceivablesView = (receivableDocuments) => {
 
 module.exports.ReceivableView = (receivableDocument) => {
     return {
-        id: receivableDocument._id,
+        id: receivableDocument.id,
         name: receivableDocument.name,
         description: receivableDocument.description,
         date: receivableDocument.date,

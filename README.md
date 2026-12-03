@@ -6,20 +6,13 @@
 
 -   [Next.js](https://nextjs.org/) - Frontend reactjs framework
 -   [Nest.js](https://nestjs.com/) - Backend nodejs framework
--   [MongoDB](https://www.mongodb.com/) - NoSQL Database
+-   [Postgres](https://www.postgresql.org/) - SQL database
 
 ## Prerequisites
 
 -   [docker & docker compose](https://docs.docker.com/compose/) (optional) - makes setup a lot easier
 -   [npm](https://nodejs.org/en/) - node package manager
--   [MongoDB v5](https://www.mongodb.com/try/download/community) - NoSQL Database, make sure to choose version 5 (ignore if docker and docker-compose is installed)
--   the following need to be placed in your `etc/hosts` file
-
-    ```
-    127.0.0.1       mongo1
-    127.0.0.1       mongo2
-    127.0.0.1       mongo3
-    ```
+-   [Postgres 16](https://www.postgresql.org/) (ignore if docker and docker compose is installed)
 
 ## Installation with docker
 
@@ -43,62 +36,52 @@
 
 ## Installation w/o docker
 
-1. Check if mongodb is installed
+1. Start Postgres and create the `ims` database
 
 ```
-  mongo --version
+  postgres://ims:ims@localhost:5432/ims
 ```
 
-2. If installed, start mongodb
-
-```
-  mongod
-```
-
-3. install development dependencies
+2. install development dependencies
 
 ```
   npm install
 ```
 
-4. If not installed, get it from the [mongo website](https://www.mongodb.com/)
-
-5. Install husky git hooks
+3. Install husky git hooks
 
 ```
   npx husky install
 ```
 
-6. Open new terminal and install app dependencies
+4. Open new terminal and install app dependencies
 
 ```
   cd app && npm install
 ```
 
-7. Start the app
+5. Start the app
 
 ```
   npm run dev
 ```
 
-8. Open new terminal and install backend dependencies
+6. Open new terminal and install backend dependencies
 
 ```
   cd backend && npm install
 ```
 
-9. Start backend
+7. Start backend
 
 ```
   npm start
 ```
 
-## Connecting to Database with Compass
-
-Using compass to connect wont work without a `directConnection` parameter
+## Connecting to the database
 
 ```
-mongodb://localhost:30001/ims
+postgres://ims:ims@localhost:5432/ims
 ```
 
 ## Deployment

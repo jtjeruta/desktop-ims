@@ -27,7 +27,7 @@ describe('Create variant', () => {
             password: testdata.admin1.password,
         }).then(({ token }) => {
             request()
-                .post(`/api/v1/products/${createdProduct._id}/variants`)
+                .post(`/api/v1/products/${createdProduct.id}/variants`)
                 .send(testdata.variant1)
                 .set('Authorization', token)
                 .then((res) => {
@@ -51,12 +51,12 @@ describe('Create variant', () => {
         })
 
         await request()
-            .post(`/api/v1/products/${createdProduct._id}/variants`)
+            .post(`/api/v1/products/${createdProduct.id}/variants`)
             .send(testdata.variant1)
             .set('Authorization', token)
 
         const res = await request()
-            .get(`/api/v1/products/${createdProduct._id}`)
+            .get(`/api/v1/products/${createdProduct.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -75,7 +75,7 @@ describe('Create variant', () => {
             password: testdata.admin1.password,
         }).then(({ token }) => {
             request()
-                .post(`/api/v1/products/${createdProduct._id}/variants`)
+                .post(`/api/v1/products/${createdProduct.id}/variants`)
                 .send({})
                 .set('Authorization', token)
                 .then((res) => {
@@ -95,7 +95,7 @@ describe('Create variant', () => {
             password: testdata.employee1.password,
         }).then(({ token }) => {
             request()
-                .post(`/api/v1/products/${createdProduct._id}/variants`)
+                .post(`/api/v1/products/${createdProduct.id}/variants`)
                 .send({})
                 .set('Authorization', token)
                 .then((res) => {
@@ -111,7 +111,7 @@ describe('Create variant', () => {
 
     it('Fail: run as unauthorized', (done) => {
         request()
-            .post(`/api/v1/products/${createdProduct._id}/variants`)
+            .post(`/api/v1/products/${createdProduct.id}/variants`)
             .then((res) => {
                 expect(res.statusCode).to.equal(401)
                 expect(res.body).to.deep.equal({
@@ -132,14 +132,14 @@ describe('Delete variant', () => {
         const productRes = await ProductsModule.createProduct(testdata.product1)
         const variant1Res = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: productRes[1]._id,
+            product: productRes[1].id,
         })
         const variant2Res = await VariantsModule.createVariant({
             ...testdata.variant2,
-            product: productRes[1]._id,
+            product: productRes[1].id,
         })
-        await ProductsModule.updateProduct(productRes[1]._id, {
-            variants: [variant1Res[1]._id, variant2Res[1]._id],
+        await ProductsModule.updateProduct(productRes[1].id, {
+            variants: [variant1Res[1].id, variant2Res[1].id],
         })
         createdVariants.variant1 = variant1Res[1]
         createdVariants.variant2 = variant2Res[1]
@@ -152,7 +152,7 @@ describe('Delete variant', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/variants/${createdVariants.variant1._id}`)
+            .delete(`/api/v1/variants/${createdVariants.variant1.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -166,7 +166,7 @@ describe('Delete variant', () => {
         })
 
         await request()
-            .delete(`/api/v1/variants/${createdVariants.variant1._id}`)
+            .delete(`/api/v1/variants/${createdVariants.variant1.id}`)
             .set('Authorization', token)
 
         const res = await request()
@@ -183,7 +183,7 @@ describe('Delete variant', () => {
             password: testdata.employee1.password,
         }).then(({ token }) => {
             request()
-                .delete(`/api/v1/variants/${createdVariants.variant1._id}`)
+                .delete(`/api/v1/variants/${createdVariants.variant1.id}`)
                 .set('Authorization', token)
                 .then((res) => {
                     expect(res.statusCode).to.equal(401)
@@ -198,7 +198,7 @@ describe('Delete variant', () => {
 
     it('Fail: run as unauthorized', (done) => {
         request()
-            .delete(`/api/v1/variants/${createdVariants.variant1._id}`)
+            .delete(`/api/v1/variants/${createdVariants.variant1.id}`)
             .then((res) => {
                 expect(res.statusCode).to.equal(401)
                 expect(res.body).to.deep.equal({
@@ -216,11 +216,11 @@ describe('Delete variant', () => {
         })
 
         await request()
-            .delete(`/api/v1/variants/${createdVariants.variant1._id}`)
+            .delete(`/api/v1/variants/${createdVariants.variant1.id}`)
             .set('Authorization', token)
 
         const res = await request()
-            .delete(`/api/v1/variants/${createdVariants.variant2._id}`)
+            .delete(`/api/v1/variants/${createdVariants.variant2.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(403)

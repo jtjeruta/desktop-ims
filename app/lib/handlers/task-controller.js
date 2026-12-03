@@ -1,8 +1,11 @@
-const mongoose = require('mongoose')
+const { dbConnect } = require('../db')
 
-const db = mongoose.connection
-
-module.exports.healthCheck = async (req) => {
-    if (db.readyState !== 1) return new Response('DB not connected', { status: 500 })
-    return new Response('OK', { status: 200 })
+module.exports.healthCheck = async () => {
+    try {
+        await dbConnect()
+        return new Response('OK', { status: 200 })
+    } catch (error) {
+        console.error(error)
+        return new Response('DB not connected', { status: 500 })
+    }
 }

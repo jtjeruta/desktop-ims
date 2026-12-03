@@ -1,4 +1,3 @@
-const { default: mongoose } = require('mongoose')
 const { generateSKU } = require('../lib/modules/products-module')
 
 module.exports.admin1 = {
@@ -36,7 +35,6 @@ module.exports.product1 = {
     sellingPrice: 15,
     costPrice: 10,
     published: true,
-    modifiedBy: new mongoose.Types.ObjectId(),
     sku: generateSKU(),
     stock: 0,
     reorderPoint: 10,
@@ -50,7 +48,6 @@ module.exports.product2 = {
     sellingPrice: 24,
     costPrice: 20,
     published: false,
-    modifiedBy: new mongoose.Types.ObjectId(),
     sku: generateSKU(),
     stock: 10,
     reorderPoint: 5,
@@ -64,7 +61,6 @@ module.exports.product3 = {
     sellingPrice: 70,
     costPrice: 50,
     published: false,
-    modifiedBy: new mongoose.Types.ObjectId(),
     sku: generateSKU(),
     stock: 100,
     reorderPoint: 50,

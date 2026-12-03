@@ -18,7 +18,7 @@ describe('Create Variant', () => {
     it('Success: create variant using correct data', async () => {
         const createdVariant = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: createdProducts.product1._id,
+            product: createdProducts.product1.id,
         })
 
         expect(createdVariant[0]).to.equal(201)
@@ -46,12 +46,12 @@ describe('Create Variant', () => {
     it('Fail: create variant using duplicate name', async () => {
         await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: createdProducts.product1._id,
+            product: createdProducts.product1.id,
         })
 
         const createdVariant = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: createdProducts.product1._id,
+            product: createdProducts.product1.id,
         })
 
         expect(createdVariant[0]).to.equal(409)
@@ -61,12 +61,12 @@ describe('Create Variant', () => {
     it('Success: create variant using duplicate name but different product', async () => {
         await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: createdProducts.product1._id,
+            product: createdProducts.product1.id,
         })
 
         const createdVariant = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: createdProducts.product2._id,
+            product: createdProducts.product2.id,
         })
 
         expect(createdVariant[0]).to.equal(201)
@@ -80,14 +80,14 @@ describe('Delete Variant By ID', () => {
         const product1 = await ProductsModule.createProduct(testdata.product1)
         const variant1 = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: product1[1]._id,
+            product: product1[1].id,
         })
         createdVariant = variant1[1]
     })
 
     it('Success: delete variant using id', async () => {
         const deleteVaraint = await VariantsModule.deleteVariantById(
-            createdVariant._id
+            createdVariant.id
         )
         expect(deleteVaraint).to.deep.equal([200])
     })
@@ -100,13 +100,13 @@ describe('Get Variant By ID', () => {
         const product1 = await ProductsModule.createProduct(testdata.product1)
         const variant1 = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: product1[1]._id,
+            product: product1[1].id,
         })
         createdVariant = variant1[1]
     })
 
     it('Success: get variant using correct id', async () => {
-        const res = await VariantsModule.getVariantById(createdVariant._id)
+        const res = await VariantsModule.getVariantById(createdVariant.id)
         expect(res[0]).to.equal(200)
         expect(res[1].name).to.equal(createdVariant.name)
         expect(res[1].quantity).to.equal(createdVariant.quantity)

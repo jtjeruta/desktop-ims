@@ -1,7 +1,7 @@
 const { expect, use } = require('chai')
 const request = require('../client')
 const deepEqualInAnyOrder = require('deep-equal-in-any-order')
-const dayjs = require('../../lib/dayjs')
+const dayjs = require('../../lib/clock')
 
 const setup = require('../setup')
 const UsersModule = require('../../lib/modules/users-module')
@@ -33,7 +33,7 @@ describe('Controller: List purchase orders', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -43,7 +43,7 @@ describe('Controller: List purchase orders', () => {
                     },
                 },
             ],
-            vendor: vendor._id,
+            vendor: vendor.id,
             orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-1',
         })
@@ -52,7 +52,7 @@ describe('Controller: List purchase orders', () => {
             products: [
                 {
                     id: 'test_product_2',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -62,7 +62,7 @@ describe('Controller: List purchase orders', () => {
                     },
                 },
             ],
-            vendor: vendor._id,
+            vendor: vendor.id,
             orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-2',
         })
@@ -129,7 +129,7 @@ describe('Controller: Get purchase order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -139,7 +139,7 @@ describe('Controller: Get purchase order', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -153,7 +153,7 @@ describe('Controller: Get purchase order', () => {
         })
 
         const res = await request()
-            .get(`/api/v1/purchase-orders/${purchaseOrder._id}`)
+            .get(`/api/v1/purchase-orders/${purchaseOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -167,7 +167,7 @@ describe('Controller: Get purchase order', () => {
         })
 
         const res = await request()
-            .get(`/api/v1/purchase-orders/${purchaseOrder._id}`)
+            .get(`/api/v1/purchase-orders/${purchaseOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -178,7 +178,7 @@ describe('Controller: Get purchase order', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().get(
-            `/api/v1/purchase-orders/${purchaseOrder._id}`
+            `/api/v1/purchase-orders/${purchaseOrder.id}`
         )
 
         expect(res.statusCode).to.equal(401)
@@ -211,11 +211,11 @@ describe('Controller: Create purchase order', () => {
         const res = await request()
             .post('/api/v1/purchase-orders')
             .send({
-                vendor: vendor._id,
+                vendor: vendor.id,
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 5,
                         itemPrice: 10,
                         variant: {
@@ -231,9 +231,9 @@ describe('Controller: Create purchase order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(201)
-        expect(res.body.order.vendor.id).to.equal(vendor._id.toString())
+        expect(res.body.order.vendor.id).to.equal(vendor.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(500)
         expect(res.body.order.total).to.equal(500)
@@ -253,7 +253,7 @@ describe('Controller: Create purchase order', () => {
 
         const res = await request()
             .post('/api/v1/purchase-orders')
-            .send({ vendor: vendor._id })
+            .send({ vendor: vendor.id })
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(400)
@@ -302,7 +302,7 @@ describe('Controller: Update purchase order', () => {
         warehouse = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
-                products: [{ source: product._id, stock: 1000 }],
+                products: [{ source: product.id, stock: 1000 }],
             })
         )[1]
 
@@ -311,7 +311,7 @@ describe('Controller: Update purchase order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -321,7 +321,7 @@ describe('Controller: Update purchase order', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -335,12 +335,12 @@ describe('Controller: Update purchase order', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/purchase-orders/${purchaseOrder._id}`)
+            .put(`/api/v1/purchase-orders/${purchaseOrder.id}`)
             .send({
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 50,
                         itemPrice: 10,
                         warehouse,
@@ -356,9 +356,9 @@ describe('Controller: Update purchase order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
-        expect(res.body.order.vendor.id).to.equal(vendor._id.toString())
+        expect(res.body.order.vendor.id).to.equal(vendor.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(2500)
         expect(res.body.order.total).to.equal(2500)
@@ -379,7 +379,7 @@ describe('Controller: Update purchase order', () => {
 
         const res = await request()
             .post('/api/v1/purchase-orders')
-            .send({ vendor: vendor._id })
+            .send({ vendor: vendor.id })
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(400)
@@ -428,7 +428,7 @@ describe('Controller: Delete purchase order', () => {
         warehouse = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
-                products: [{ source: product._id, stock: 1000 }],
+                products: [{ source: product.id, stock: 1000 }],
             })
         )[1]
 
@@ -437,7 +437,7 @@ describe('Controller: Delete purchase order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -447,7 +447,7 @@ describe('Controller: Delete purchase order', () => {
                         },
                     },
                 ],
-                vendor: vendor._id,
+                vendor: vendor.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -461,13 +461,13 @@ describe('Controller: Delete purchase order', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/purchase-orders/${purchaseOrder._id}`)
+            .delete(`/api/v1/purchase-orders/${purchaseOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
 
         const getPurchaseOrder =
-            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder._id)
+            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrder.id)
         expect(getPurchaseOrder[0]).to.equal(404)
     })
 
@@ -478,7 +478,7 @@ describe('Controller: Delete purchase order', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/purchase-orders/${purchaseOrder._id}`)
+            .delete(`/api/v1/purchase-orders/${purchaseOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -489,7 +489,7 @@ describe('Controller: Delete purchase order', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().delete(
-            `/api/v1/purchase-orders/${purchaseOrder._id}`
+            `/api/v1/purchase-orders/${purchaseOrder.id}`
         )
 
         expect(res.statusCode).to.equal(401)

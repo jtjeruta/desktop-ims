@@ -18,7 +18,7 @@ module.exports.SalesOrderView = (document) => {
     }))
 
     return {
-        id: document._id,
+        id: document.id,
         customer: document.customer ? CustomerView(document.customer) : null,
         products,
         total: document.total,

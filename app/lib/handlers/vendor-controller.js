@@ -1,11 +1,9 @@
-const { default: mongoose } = require('mongoose')
 const VendorsModule = require('../modules/vendors-module')
 const { VendorsView, VendorView } = require('../views/vendor-view')
 
 module.exports.listVendors = async (req) => {
-    const includeArchived = req.query['include-archived']
-    const query = includeArchived ? {} : { archived: false }
-    const vendorsRes = await VendorsModule.listVendors(query)
+    const includeArchived = Boolean(req.query['include-archived'])
+    const vendorsRes = await VendorsModule.listVendors({ includeArchived })
 
     if (vendorsRes[0] !== 200) {
         return Response.json(vendorsRes[1], { status: vendorsRes[0] })
@@ -15,17 +13,12 @@ module.exports.listVendors = async (req) => {
 }
 
 module.exports.createVendor = async (req) => {
-    const session = await mongoose.startSession()
-    session.startTransaction()
-    const response = await VendorsModule.createVendor(req.body, session)
+    const response = await VendorsModule.createVendor(req.body)
 
     if (response[0] !== 201) {
-        await session.endSession()
         return Response.json(response[1], { status: response[0] })
     }
 
-    await session.commitTransaction()
-    await session.endSession()
     return Response.json({ vendor: VendorView(response[1]) }, { status: 201 })
 }
 

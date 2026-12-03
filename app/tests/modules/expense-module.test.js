@@ -57,12 +57,12 @@ describe('Module: Get Expense by id', () => {
         })
 
         const foundExpense = await ExpensesModule.getExpenseById(
-            createdExpense[1]._id
+            createdExpense[1].id
         )
 
         expect(foundExpense[0]).to.equal(200)
-        expect(foundExpense[1]._id.toString()).to.equal(
-            createdExpense[1]._id.toString()
+        expect(foundExpense[1].id.toString()).to.equal(
+            createdExpense[1].id.toString()
         )
     })
 
@@ -84,7 +84,7 @@ describe('Module: Update Expense', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const updatedExpense = await ExpensesModule.updateExpense(
-            createdExpense[1]._id,
+            createdExpense[1].id,
             testdata.expense2
         )
 
@@ -101,7 +101,7 @@ describe('Module: Update Expense', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const updatedExpense = await ExpensesModule.updateExpense(
-            createdExpense[1]._id,
+            createdExpense[1].id,
             {
                 name: '',
             }
@@ -123,7 +123,7 @@ describe('Module: Delete Expense', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const deletedExpense = await ExpensesModule.deleteExpense(
-            createdExpense[1]._id
+            createdExpense[1].id
         )
         expect(deletedExpense[0]).to.equal(200)
         const expenses = await ExpensesModule.listExpenses()

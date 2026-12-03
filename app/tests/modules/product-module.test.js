@@ -80,12 +80,12 @@ describe('Module: Get Product by id', () => {
         )
 
         const foundProduct = await ProductsModule.getProductById(
-            createdProduct[1]._id
+            createdProduct[1].id
         )
 
         expect(foundProduct[0]).to.equal(200)
-        expect(foundProduct[1]._id.toString()).to.equal(
-            createdProduct[1]._id.toString()
+        expect(foundProduct[1].id.toString()).to.equal(
+            createdProduct[1].id.toString()
         )
     })
 
@@ -104,7 +104,7 @@ describe('Module: Update Product', () => {
             testdata.product1
         )
         const updatedProduct = await ProductsModule.updateProduct(
-            createdProduct[1]._id,
+            createdProduct[1].id,
             testdata.product2
         )
 
@@ -127,8 +127,8 @@ describe('Module: Update Product', () => {
         expect(updatedProduct[1].published).to.equal(
             testdata.product2.published
         )
-        expect(updatedProduct[1]._id.toString()).to.equal(
-            createdProduct[1]._id.toString()
+        expect(updatedProduct[1].id.toString()).to.equal(
+            createdProduct[1].id.toString()
         )
     })
 
@@ -137,7 +137,7 @@ describe('Module: Update Product', () => {
             testdata.product1
         )
         const updatedProduct = await ProductsModule.updateProduct(
-            createdProduct[1]._id,
+            createdProduct[1].id,
             { sellingPrice: -1, costPrice: -1, reorderPoint: -1 }
         )
 

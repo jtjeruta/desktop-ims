@@ -18,7 +18,7 @@ module.exports.PurchaseOrderView = (document) => {
     }))
 
     return {
-        id: document._id,
+        id: document.id,
         vendor: document.vendor ? VendorView(document.vendor) : null,
         products,
         total: document.total,

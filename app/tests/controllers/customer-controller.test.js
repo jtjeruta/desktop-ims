@@ -153,7 +153,7 @@ describe('Controller: Update customer', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/customers/${customer._id}`)
+            .put(`/api/v1/customers/${customer.id}`)
             .send(testdata.customer2)
             .set('Authorization', token)
 
@@ -171,7 +171,7 @@ describe('Controller: Update customer', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/customers/${customer._id}`)
+            .put(`/api/v1/customers/${customer.id}`)
             .send({ name: '' })
             .set('Authorization', token)
 
@@ -188,7 +188,7 @@ describe('Controller: Update customer', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/customers/${customer._id}`)
+            .put(`/api/v1/customers/${customer.id}`)
             .send(testdata.customer2)
             .set('Authorization', token)
 
@@ -200,7 +200,7 @@ describe('Controller: Update customer', () => {
     })
 
     it('Fail: run as unauthorized', async () => {
-        const res = await request().put(`/api/v1/customers/${customer._id}`)
+        const res = await request().put(`/api/v1/customers/${customer.id}`)
 
         expect(res.statusCode).to.equal(401)
         expect(res.body).to.deep.equal({

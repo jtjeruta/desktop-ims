@@ -1,6 +1,6 @@
 module.exports.VariantView = (variantDocument) => {
     return {
-        id: variantDocument._id,
+        id: variantDocument.id,
         name: variantDocument.name,
         quantity: variantDocument.quantity,
     }

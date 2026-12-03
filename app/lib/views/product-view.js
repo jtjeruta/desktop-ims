@@ -8,7 +8,7 @@ module.exports.ProductsView = (productDocuments) => {
 
 module.exports.ProductView = (productDocument) => {
     return {
-        id: productDocument._id,
+        id: productDocument.id,
         name: productDocument.name,
         company: productDocument.company,
         category: productDocument.category,

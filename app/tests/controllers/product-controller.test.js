@@ -297,26 +297,26 @@ describe('Controller: Update product', () => {
         const product2 = await ProductsModule.createProduct(testdata.product2)
         const variant1 = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: product1[1]._id,
+            product: product1[1].id,
         })
         const variant2 = await VariantsModule.createVariant({
             ...testdata.variant1,
-            product: product2[1]._id,
+            product: product2[1].id,
         })
         const updatedProduct1 = await ProductsModule.updateProduct(
-            product1[1]._id,
-            { variants: [variant1[1]._id] }
+            product1[1].id,
+            { variants: [variant1[1].id] }
         )
         const updatedProduct2 = await ProductsModule.updateProduct(
-            product2[1]._id,
-            { variants: [variant2[1]._id] }
+            product2[1].id,
+            { variants: [variant2[1].id] }
         )
         const warehouse1 = (
             await WarehousesModule.createWarehouse({
                 ...testdata.warehouse1,
                 products: [
                     {
-                        source: updatedProduct1[1]._id,
+                        source: updatedProduct1[1].id,
                         stock: 50,
                     },
                 ],
@@ -455,13 +455,19 @@ describe('Controller: Update product', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
-        expect(res.body.product.price).to.equal(testdata.product3.price)
+        expect(res.body.product.sellingPrice).to.equal(
+            testdata.product3.sellingPrice
+        )
+        expect(res.body.product.costPrice).to.equal(testdata.product3.costPrice)
         expect(res.body.product.id).to.not.equal(createdProducts.product1.id)
 
         const orgProduct = await ProductsModule.getProductById(
             createdProducts.product1.id
         )
-        expect(orgProduct[1].price).to.equal(testdata.product1.price)
+        expect(orgProduct[1].sellingPrice).to.equal(
+            testdata.product1.sellingPrice
+        )
+        expect(orgProduct[1].costPrice).to.equal(testdata.product1.costPrice)
 
         const warehouse = (
             await WarehousesModule.getWarehouseById(
@@ -506,7 +512,7 @@ describe('Controller: Transfer stock', () => {
         const product2 = await ProductsModule.createProduct(testdata.product2)
         const warehouse1 = await WarehousesModule.createWarehouse({
             ...testdata.warehouse1,
-            products: [{ source: product1[1]._id, stock: 10 }],
+            products: [{ source: product1[1].id, stock: 10 }],
         })
         const warehouse2 = await WarehousesModule.createWarehouse(
             testdata.warehouse2
@@ -525,9 +531,9 @@ describe('Controller: Transfer stock', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/products/${created.product1._id}/transfer-stock`)
+            .put(`/api/v1/products/${created.product1.id}/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
+                transferFrom: created.warehouse1.id,
                 transferTo: 'store',
                 amount: 10,
             })
@@ -537,11 +543,11 @@ describe('Controller: Transfer stock', () => {
         expect(res.body.product.stock).to.equal(10)
 
         const warehouseRes = await WarehousesModule.getWarehouseById(
-            created.warehouse1._id
+            created.warehouse1.id
         )
 
-        expect(warehouseRes[1].products[0].source._id.toString()).to.equal(
-            created.product1._id.toString()
+        expect(warehouseRes[1].products[0].source.id.toString()).to.equal(
+            created.product1.id.toString()
         )
 
         expect(warehouseRes[1].products[0].stock).to.equal(0)
@@ -556,8 +562,8 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/${created.product1.id}/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse2._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse2.id,
                 amount: 8,
             })
             .set('Authorization', token)
@@ -566,13 +572,13 @@ describe('Controller: Transfer stock', () => {
         expect(res.body.product.stock).to.equal(0)
 
         const warehouse1Res = await WarehousesModule.getWarehouseById(
-            created.warehouse1._id
+            created.warehouse1.id
         )
 
         expect(warehouse1Res[1].products[0].stock).to.equal(2)
 
         const warehouse2Res = await WarehousesModule.getWarehouseById(
-            created.warehouse2._id
+            created.warehouse2.id
         )
 
         expect(warehouse2Res[1].products[0].stock).to.equal(8)
@@ -587,7 +593,7 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/${created.product1.id}/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
+                transferFrom: created.warehouse1.id,
                 transferTo: null,
                 amount: 5,
             })
@@ -608,7 +614,7 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/wrong-product-id/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
+                transferFrom: created.warehouse1.id,
                 transferTo: 'store',
                 amount: 5,
             })
@@ -629,8 +635,8 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/wrong-product-id/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse1._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse1.id,
                 amount: 5,
             })
             .set('Authorization', token)
@@ -650,8 +656,8 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/wrong-product-id/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse2._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse2.id,
                 amount: 0,
             })
             .set('Authorization', token)
@@ -669,10 +675,10 @@ describe('Controller: Transfer stock', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/products/${created.product1._id}/transfer-stock`)
+            .put(`/api/v1/products/${created.product1.id}/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse2._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse2.id,
                 amount: 100,
             })
             .set('Authorization', token)
@@ -692,8 +698,8 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/wrong-product-id/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse2._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse2.id,
                 amount: 100,
             })
             .set('Authorization', token)
@@ -706,8 +712,8 @@ describe('Controller: Transfer stock', () => {
         const res = await request()
             .put(`/api/v1/products/wrong-product-id/transfer-stock`)
             .send({
-                transferFrom: created.warehouse1._id,
-                transferTo: created.warehouse2._id,
+                transferFrom: created.warehouse1.id,
+                transferTo: created.warehouse2.id,
                 amount: 100,
             })
 

@@ -1,86 +1,44 @@
-const { default: mongoose } = require('mongoose')
 const SalesOrdersModule = require('../modules/sales-orders-module')
 const ProductsModule = require('../modules/products-module')
 const CustomersModule = require('../modules/customers-module')
 const { SalesOrdersView, SalesOrderView } = require('../views/sales-order-view')
+const { transaction } = require('../transaction')
 
 module.exports.createSalesOrder = async (req) => {
-    let customer = null
-    const session = await mongoose.startSession()
-    session.startTransaction()
-
-    if (req.body.customer) {
-        const customerRes = await CustomersModule.getCustomerById(
-            req.body.customer,
-            session
-        )
-
-        if (customerRes[0] !== 200) {
-            await session.endSession()
-            return Response.json(customerRes[1], { status: customerRes[0] })
+    const result = await transaction(async (tx) => {
+        let customer = null
+        if (req.body.customer) {
+            const customerRes = await CustomersModule.getCustomerById(
+                req.body.customer,
+                tx
+            )
+            if (customerRes[0] !== 200) return customerRes
+            customer = customerRes[1]
         }
 
-        customer = customerRes[1]
-    }
+        for (const product of req.body.products || []) {
+            const found = await ProductsModule.getProductById(product.product, tx)
+            if (found[0] !== 200) return [404, { message: 'Product not found.' }]
+        }
 
-    // Validate products
-    const validatedProducts = []
-    for (const product of req.body.products || []) {
-        validatedProducts.push(
-            await ProductsModule.getProductById(product.product, session)
+        const createdSalesOrderRes = await SalesOrdersModule.createSalesOrder(
+            { ...req.body, customer: customer?.id ?? null },
+            tx
         )
-    }
+        if (createdSalesOrderRes[0] !== 201) return createdSalesOrderRes
 
-    const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
+        const stockUpdateResponse =
+            await SalesOrdersModule.applyProductStockChanges(
+                'subtract',
+                createdSalesOrderRes[1],
+                tx
+            )
+        if (stockUpdateResponse[0] !== 200) return stockUpdateResponse
+        return [201, createdSalesOrderRes[1]]
+    })
 
-    if (invalidProduct) {
-        await session.endSession()
-        return Response.json({ message: 'Product not found.' }, { status: 404 })
-    }
-
-    // Create sales order
-    const createdSalesOrderRes = await SalesOrdersModule.createSalesOrder(
-        {
-            ...req.body,
-            customer: customer?._id ?? null,
-        },
-        session
-    )
-
-    if (createdSalesOrderRes[0] !== 201) {
-        await session.endSession()
-        return Response.json(createdSalesOrderRes[1], { status: createdSalesOrderRes[0] })
-    }
-
-    // Get populated sales order
-    const populatedSalesOrderRes = await SalesOrdersModule.getSalesOrderById(
-        createdSalesOrderRes[1]._id,
-        session
-    )
-
-    if (populatedSalesOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(populatedSalesOrderRes[1], { status: populatedSalesOrderRes[0] })
-    }
-
-    const stockUpdateResponse =
-        await SalesOrdersModule.applyProductStockChanges(
-            'subtract',
-            populatedSalesOrderRes[1],
-            session
-        )
-
-    if (stockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(stockUpdateResponse[1], { status: stockUpdateResponse[0] })
-    }
-
-    await session.commitTransaction()
-    await session.endSession()
-    return Response.json(
-        { order: SalesOrderView(populatedSalesOrderRes[1]) },
-        { status: 201 }
-    )
+    if (result[0] !== 201) return Response.json(result[1], { status: result[0] })
+    return Response.json({ order: SalesOrderView(result[1]) }, { status: 201 })
 }
 
 module.exports.listSalesOrders = async (req) => {
@@ -99,100 +57,55 @@ module.exports.getSalesOrder = async (req) => {
 
 module.exports.updateSalesOrder = async (req) => {
     const { salesOrderId } = req.params
-    const session = await mongoose.startSession()
-    session.startTransaction()
-
-    if (req.body.customer) {
-        const customerRes = await CustomersModule.getCustomerById(
-            req.body.customer,
-            session
-        )
-
-        if (customerRes[0] !== 200) {
-            await session.endSession()
-            return Response.json(customerRes[1], { status: customerRes[0] })
-        }
-    }
-
-    if (req.body.products) {
-        const validatedProducts = []
-        for (const product of req.body.products || []) {
-            validatedProducts.push(
-                await ProductsModule.getProductById(product.product, session)
+    const result = await transaction(async (tx) => {
+        if (req.body.customer) {
+            const customerRes = await CustomersModule.getCustomerById(
+                req.body.customer,
+                tx
             )
+            if (customerRes[0] !== 200) return customerRes
         }
 
-        const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
-
-        if (invalidProduct) {
-            await session.endSession()
-            return Response.json({ message: 'Product not found.' }, { status: 404 })
+        if (req.body.products) {
+            for (const product of req.body.products) {
+                const found = await ProductsModule.getProductById(product.product, tx)
+                if (found[0] !== 200) return [404, { message: 'Product not found.' }]
+            }
         }
-    }
 
-    const foundSalesOrderRes = await SalesOrdersModule.getSalesOrderById(
-        salesOrderId,
-        session
-    )
-
-    if (foundSalesOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(foundSalesOrderRes[1], { status: foundSalesOrderRes[0] })
-    }
-
-    // Update sales order
-    const updatedSalesOrderRes = await SalesOrdersModule.updateSalesOrder(
-        salesOrderId,
-        req.body,
-        session
-    )
-
-    if (updatedSalesOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(updatedSalesOrderRes[1], { status: updatedSalesOrderRes[0] })
-    }
-
-    // Get populated sales order
-    const populatedSalesOrderRes = await SalesOrdersModule.getSalesOrderById(
-        updatedSalesOrderRes[1]._id,
-        session
-    )
-
-    if (populatedSalesOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(populatedSalesOrderRes[1], { status: populatedSalesOrderRes[0] })
-    }
-
-    const undoStockUpdateResponse =
-        await SalesOrdersModule.applyProductStockChanges(
-            'add',
-            foundSalesOrderRes[1],
-            session
+        const foundSalesOrderRes = await SalesOrdersModule.getSalesOrderById(
+            salesOrderId,
+            tx
         )
+        if (foundSalesOrderRes[0] !== 200) return foundSalesOrderRes
 
-    if (undoStockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(undoStockUpdateResponse[1], { status: undoStockUpdateResponse[0] })
-    }
-
-    const stockUpdateResponse =
-        await SalesOrdersModule.applyProductStockChanges(
-            'subtract',
-            populatedSalesOrderRes[1],
-            session
+        const updatedSalesOrderRes = await SalesOrdersModule.updateSalesOrder(
+            salesOrderId,
+            req.body,
+            tx
         )
+        if (updatedSalesOrderRes[0] !== 200) return updatedSalesOrderRes
 
-    if (stockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(stockUpdateResponse[1], { status: stockUpdateResponse[0] })
-    }
+        const undoStockUpdateResponse =
+            await SalesOrdersModule.applyProductStockChanges(
+                'add',
+                foundSalesOrderRes[1],
+                tx
+            )
+        if (undoStockUpdateResponse[0] !== 200) return undoStockUpdateResponse
 
-    await session.commitTransaction()
-    await session.endSession()
-    return Response.json(
-        { order: SalesOrderView(populatedSalesOrderRes[1]) },
-        { status: 200 }
-    )
+        const stockUpdateResponse =
+            await SalesOrdersModule.applyProductStockChanges(
+                'subtract',
+                updatedSalesOrderRes[1],
+                tx
+            )
+        if (stockUpdateResponse[0] !== 200) return stockUpdateResponse
+        return [200, updatedSalesOrderRes[1]]
+    })
+
+    if (result[0] !== 200) return Response.json(result[1], { status: result[0] })
+    return Response.json({ order: SalesOrderView(result[1]) }, { status: 200 })
 }
 
 module.exports.deleteSalesOrder = async (req) => {

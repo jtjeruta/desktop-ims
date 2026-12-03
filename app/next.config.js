@@ -8,7 +8,7 @@ require('dotenv').config({
 const nextConfig = {
     reactStrictMode: false,
     serverExternalPackages: [
-        'mongoose',
+        'pg',
         'bcrypt',
         '@aws-sdk/client-s3',
         'jsonwebtoken',

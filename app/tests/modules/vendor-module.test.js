@@ -52,12 +52,12 @@ describe('Module: Get Vendor by id', () => {
         const createdVendor = await VendorsModule.createVendor(testdata.vendor1)
 
         const foundVendor = await VendorsModule.getVendorById(
-            createdVendor[1]._id
+            createdVendor[1].id
         )
 
         expect(foundVendor[0]).to.equal(200)
-        expect(foundVendor[1]._id.toString()).to.equal(
-            createdVendor[1]._id.toString()
+        expect(foundVendor[1].id.toString()).to.equal(
+            createdVendor[1].id.toString()
         )
     })
 
@@ -74,7 +74,7 @@ describe('Module: Update Vendor', () => {
     it('Success: update vendor using correct data', async () => {
         const createdVendor = await VendorsModule.createVendor(testdata.vendor1)
         const updatedVendor = await VendorsModule.updateVendor(
-            createdVendor[1]._id,
+            createdVendor[1].id,
             testdata.vendor2
         )
 
@@ -88,7 +88,7 @@ describe('Module: Update Vendor', () => {
     it('Fail: update vendor using invalid data', async () => {
         const createdVendor = await VendorsModule.createVendor(testdata.vendor1)
         const updatedVendor = await VendorsModule.updateVendor(
-            createdVendor[1]._id,
+            createdVendor[1].id,
             {
                 name: '',
             }
@@ -104,7 +104,7 @@ describe('Module: Update Vendor', () => {
         await VendorsModule.createVendor(testdata.vendor1)
         const createdVendor = await VendorsModule.createVendor(testdata.vendor2)
         const updatedVendor = await VendorsModule.updateVendor(
-            createdVendor[1]._id,
+            createdVendor[1].id,
             testdata.vendor1
         )
 
@@ -119,7 +119,7 @@ describe('Module: Archive Vendor', () => {
     it('Success: archive an existing vendor', async () => {
         const createdVendor = await VendorsModule.createVendor(testdata.vendor1)
         const archivedVendor = await VendorsModule.archiveVendorById(
-            createdVendor[1]._id
+            createdVendor[1].id
         )
 
         expect(archivedVendor[0]).to.equal(200)

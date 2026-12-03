@@ -1,4 +1,3 @@
-const { default: mongoose } = require('mongoose')
 const PurchaseOrdersModule = require('../modules/purchase-orders-module')
 const ProductsModule = require('../modules/products-module')
 const VendorsModule = require('../modules/vendors-module')
@@ -6,81 +5,37 @@ const {
     PurchaseOrdersView,
     PurchaseOrderView,
 } = require('../views/purchase-order-view')
+const { transaction } = require('../transaction')
 
 module.exports.createPurchaseOrder = async (req) => {
-    const session = await mongoose.startSession()
-    session.startTransaction()
+    const result = await transaction(async (tx) => {
+        const vendorRes = await VendorsModule.getVendorById(req.body.vendor, tx)
+        if (vendorRes[0] !== 200) return vendorRes
 
-    const vendorRes = await VendorsModule.getVendorById(
-        req.body.vendor,
-        session
-    )
+        for (const product of req.body.products || []) {
+            const found = await ProductsModule.getProductById(product.product, tx)
+            if (found[0] !== 200) return [404, { message: 'Product not found.' }]
+        }
 
-    if (vendorRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(vendorRes[1], { status: vendorRes[0] })
-    }
+        const createdPurchaseOrderRes =
+            await PurchaseOrdersModule.createPurchaseOrder(
+                { ...req.body, vendor: vendorRes[1].id },
+                tx
+            )
+        if (createdPurchaseOrderRes[0] !== 201) return createdPurchaseOrderRes
 
-    // Validate products
-    const validatedProducts = []
-    for (const product of req.body.products || []) {
-        validatedProducts.push(
-            await ProductsModule.getProductById(product.product, session)
-        )
-    }
+        const stockUpdateResponse =
+            await PurchaseOrdersModule.applyProductStockChanges(
+                'add',
+                createdPurchaseOrderRes[1],
+                tx
+            )
+        if (stockUpdateResponse[0] !== 200) return stockUpdateResponse
+        return [201, createdPurchaseOrderRes[1]]
+    })
 
-    const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
-
-    if (invalidProduct) {
-        await session.endSession()
-        return Response.json({ message: 'Product not found.' }, { status: 404 })
-    }
-
-    // Create purchase order
-    const createdPurchaseOrderRes =
-        await PurchaseOrdersModule.createPurchaseOrder(
-            {
-                ...req.body,
-                vendor: vendorRes[1]._id,
-            },
-            session
-        )
-
-    if (createdPurchaseOrderRes[0] !== 201) {
-        await session.endSession()
-        return Response.json(createdPurchaseOrderRes[1], { status: createdPurchaseOrderRes[0] })
-    }
-
-    // Get populated purchase order
-    const populatedPurchaseOrderRes =
-        await PurchaseOrdersModule.getPurchaseOrderById(
-            createdPurchaseOrderRes[1]._id,
-            session
-        )
-
-    if (populatedPurchaseOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(populatedPurchaseOrderRes[1], { status: populatedPurchaseOrderRes[0] })
-    }
-
-    const stockUpdateResponse =
-        await PurchaseOrdersModule.applyProductStockChanges(
-            'add',
-            populatedPurchaseOrderRes[1],
-            session
-        )
-
-    if (stockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(stockUpdateResponse[1], { status: stockUpdateResponse[0] })
-    }
-
-    await session.commitTransaction()
-    await session.endSession()
-    return Response.json(
-        { order: PurchaseOrderView(populatedPurchaseOrderRes[1]) },
-        { status: 201 }
-    )
+    if (result[0] !== 201) return Response.json(result[1], { status: result[0] })
+    return Response.json({ order: PurchaseOrderView(result[1]) }, { status: 201 })
 }
 
 module.exports.listPurchaseOrders = async (req) => {
@@ -99,103 +54,51 @@ module.exports.getPurchaseOrder = async (req) => {
 
 module.exports.updatePurchaseOrder = async (req) => {
     const { purchaseOrderId } = req.params
-    const session = await mongoose.startSession()
-    session.startTransaction()
-
-    if (req.body.vendor) {
-        const vendorRes = await VendorsModule.getVendorById(
-            req.body.vendor,
-            session
-        )
-
-        if (vendorRes[0] !== 200) {
-            await session.endSession()
-            return Response.json(vendorRes[1], { status: vendorRes[0] })
+    const result = await transaction(async (tx) => {
+        if (req.body.vendor) {
+            const vendorRes = await VendorsModule.getVendorById(req.body.vendor, tx)
+            if (vendorRes[0] !== 200) return vendorRes
         }
-    }
 
-    if (req.body.products) {
-        const validatedProducts = []
-        for (const product of req.body.products || []) {
-            validatedProducts.push(
-                await ProductsModule.getProductById(product.product, session)
+        if (req.body.products) {
+            for (const product of req.body.products) {
+                const found = await ProductsModule.getProductById(product.product, tx)
+                if (found[0] !== 200) return [404, { message: 'Product not found.' }]
+            }
+        }
+
+        const foundPurchaseOrderRes =
+            await PurchaseOrdersModule.getPurchaseOrderById(purchaseOrderId, tx)
+        if (foundPurchaseOrderRes[0] !== 200) return foundPurchaseOrderRes
+
+        const updatedPurchaseOrderRes =
+            await PurchaseOrdersModule.updatePurchaseOrder(
+                purchaseOrderId,
+                req.body,
+                tx
             )
-        }
+        if (updatedPurchaseOrderRes[0] !== 200) return updatedPurchaseOrderRes
 
-        const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
+        const undoStockUpdateResponse =
+            await PurchaseOrdersModule.applyProductStockChanges(
+                'subtract',
+                foundPurchaseOrderRes[1],
+                tx
+            )
+        if (undoStockUpdateResponse[0] !== 200) return undoStockUpdateResponse
 
-        if (invalidProduct) {
-            await session.endSession()
-            return Response.json({ message: 'Product not found.' }, { status: 404 })
-        }
-    }
+        const stockUpdateResponse =
+            await PurchaseOrdersModule.applyProductStockChanges(
+                'add',
+                updatedPurchaseOrderRes[1],
+                tx
+            )
+        if (stockUpdateResponse[0] !== 200) return stockUpdateResponse
+        return [200, updatedPurchaseOrderRes[1]]
+    })
 
-    const foundPurchaseOrderRes =
-        await PurchaseOrdersModule.getPurchaseOrderById(
-            purchaseOrderId,
-            session
-        )
-
-    if (foundPurchaseOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(foundPurchaseOrderRes[1], { status: foundPurchaseOrderRes[0] })
-    }
-
-    // Update purchase order
-    const updatedPurchaseOrderRes =
-        await PurchaseOrdersModule.updatePurchaseOrder(
-            purchaseOrderId,
-            req.body,
-            session
-        )
-
-    if (updatedPurchaseOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(updatedPurchaseOrderRes[1], { status: updatedPurchaseOrderRes[0] })
-    }
-
-    // Get populated purchase order
-    const populatedPurchaseOrderRes =
-        await PurchaseOrdersModule.getPurchaseOrderById(
-            updatedPurchaseOrderRes[1]._id,
-            session
-        )
-
-    if (populatedPurchaseOrderRes[0] !== 200) {
-        await session.endSession()
-        return Response.json(populatedPurchaseOrderRes[1], { status: populatedPurchaseOrderRes[0] })
-    }
-
-    const undoStockUpdateResponse =
-        await PurchaseOrdersModule.applyProductStockChanges(
-            'subtract',
-            foundPurchaseOrderRes[1],
-            session
-        )
-
-    if (undoStockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(undoStockUpdateResponse[1], { status: undoStockUpdateResponse[0] })
-    }
-
-    const stockUpdateResponse =
-        await PurchaseOrdersModule.applyProductStockChanges(
-            'add',
-            populatedPurchaseOrderRes[1],
-            session
-        )
-
-    if (stockUpdateResponse[0] !== 200) {
-        await session.endSession()
-        return Response.json(stockUpdateResponse[1], { status: stockUpdateResponse[0] })
-    }
-
-    await session.commitTransaction()
-    await session.endSession()
-    return Response.json(
-        { order: PurchaseOrderView(populatedPurchaseOrderRes[1]) },
-        { status: 200 }
-    )
+    if (result[0] !== 200) return Response.json(result[1], { status: result[0] })
+    return Response.json({ order: PurchaseOrderView(result[1]) }, { status: 200 })
 }
 
 module.exports.deletePurchaseOrder = async (req) => {

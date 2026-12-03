@@ -59,12 +59,12 @@ describe('Module: Get Receivable by id', () => {
         })
 
         const foundReceivable = await ReceivablesModule.getReceivableById(
-            createdReceivable[1]._id
+            createdReceivable[1].id
         )
 
         expect(foundReceivable[0]).to.equal(200)
-        expect(foundReceivable[1]._id.toString()).to.equal(
-            createdReceivable[1]._id.toString()
+        expect(foundReceivable[1].id.toString()).to.equal(
+            createdReceivable[1].id.toString()
         )
     })
 
@@ -86,7 +86,7 @@ describe('Module: Update Receivable', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const updatedReceivable = await ReceivablesModule.updateReceivable(
-            createdReceivable[1]._id,
+            createdReceivable[1].id,
             testdata.receivable2
         )
 
@@ -105,7 +105,7 @@ describe('Module: Update Receivable', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const updatedReceivable = await ReceivablesModule.updateReceivable(
-            createdReceivable[1]._id,
+            createdReceivable[1].id,
             {
                 name: '',
             }
@@ -127,7 +127,7 @@ describe('Module: Delete Receivable', () => {
             user: '5f9f1c9b9c9c9c9c9c9c9c9c',
         })
         const deletedReceivable = await ReceivablesModule.deleteReceivable(
-            createdReceivable[1]._id
+            createdReceivable[1].id
         )
         expect(deletedReceivable[0]).to.equal(200)
         const receivables = await ReceivablesModule.listReceivables()

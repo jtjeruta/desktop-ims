@@ -1,7 +1,7 @@
 const { expect, use } = require('chai')
 const request = require('../client')
 const deepEqualInAnyOrder = require('deep-equal-in-any-order')
-const dayjs = require('../../lib/dayjs')
+const dayjs = require('../../lib/clock')
 
 const setup = require('../setup')
 const UsersModule = require('../../lib/modules/users-module')
@@ -35,7 +35,7 @@ describe('Controller: List sales orders', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -45,7 +45,7 @@ describe('Controller: List sales orders', () => {
                     },
                 },
             ],
-            customer: customer._id,
+            customer: customer.id,
             orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-1',
         })
@@ -54,7 +54,7 @@ describe('Controller: List sales orders', () => {
             products: [
                 {
                     id: 'test_product_2',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -64,7 +64,7 @@ describe('Controller: List sales orders', () => {
                     },
                 },
             ],
-            customer: customer._id,
+            customer: customer.id,
             orderDate: dayjs().unix(),
             invoiceNumber: 'invoice-number-1',
         })
@@ -131,7 +131,7 @@ describe('Controller: Get sales order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -141,7 +141,7 @@ describe('Controller: Get sales order', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -155,7 +155,7 @@ describe('Controller: Get sales order', () => {
         })
 
         const res = await request()
-            .get(`/api/v1/sales-orders/${salesOrder._id}`)
+            .get(`/api/v1/sales-orders/${salesOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -169,7 +169,7 @@ describe('Controller: Get sales order', () => {
         })
 
         const res = await request()
-            .get(`/api/v1/sales-orders/${salesOrder._id}`)
+            .get(`/api/v1/sales-orders/${salesOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -178,7 +178,7 @@ describe('Controller: Get sales order', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().get(
-            `/api/v1/sales-orders/${salesOrder._id}`
+            `/api/v1/sales-orders/${salesOrder.id}`
         )
 
         expect(res.statusCode).to.equal(401)
@@ -211,11 +211,11 @@ describe('Controller: Create sales order', () => {
         const res = await request()
             .post('/api/v1/sales-orders')
             .send({
-                customer: customer._id,
+                customer: customer.id,
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 5,
                         itemPrice: 10,
                         warehouse,
@@ -230,9 +230,9 @@ describe('Controller: Create sales order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(201)
-        expect(res.body.order.customer.id).to.equal(customer._id.toString())
+        expect(res.body.order.customer.id).to.equal(customer.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(500)
         expect(res.body.order.total).to.equal(500)
@@ -252,7 +252,7 @@ describe('Controller: Create sales order', () => {
 
         const res = await request()
             .post('/api/v1/sales-orders')
-            .send({ customer: customer._id })
+            .send({ customer: customer.id })
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(400)
@@ -270,11 +270,11 @@ describe('Controller: Create sales order', () => {
         const res = await request()
             .post('/api/v1/sales-orders')
             .send({
-                customer: customer._id,
+                customer: customer.id,
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 5,
                         itemPrice: 10,
                         warehouse,
@@ -289,9 +289,9 @@ describe('Controller: Create sales order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(201)
-        expect(res.body.order.customer.id).to.equal(customer._id.toString())
+        expect(res.body.order.customer.id).to.equal(customer.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(500)
         expect(res.body.order.total).to.equal(500)
@@ -332,7 +332,7 @@ describe('Controller: Update sales order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -342,7 +342,7 @@ describe('Controller: Update sales order', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -356,12 +356,12 @@ describe('Controller: Update sales order', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/sales-orders/${salesOrder._id}`)
+            .put(`/api/v1/sales-orders/${salesOrder.id}`)
             .send({
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -376,9 +376,9 @@ describe('Controller: Update sales order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
-        expect(res.body.order.customer.id).to.equal(customer._id.toString())
+        expect(res.body.order.customer.id).to.equal(customer.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(5000)
         expect(res.body.order.total).to.equal(5000)
@@ -398,7 +398,7 @@ describe('Controller: Update sales order', () => {
 
         const res = await request()
             .post('/api/v1/sales-orders')
-            .send({ customer: customer._id })
+            .send({ customer: customer.id })
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(400)
@@ -414,12 +414,12 @@ describe('Controller: Update sales order', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/sales-orders/${salesOrder._id}`)
+            .put(`/api/v1/sales-orders/${salesOrder.id}`)
             .send({
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -434,9 +434,9 @@ describe('Controller: Update sales order', () => {
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
-        expect(res.body.order.customer.id).to.equal(customer._id.toString())
+        expect(res.body.order.customer.id).to.equal(customer.id.toString())
         expect(res.body.order.products[0].product.id).to.equal(
-            product._id.toString()
+            product.id.toString()
         )
         expect(res.body.order.products[0].totalPrice).to.equal(5000)
         expect(res.body.order.total).to.equal(5000)
@@ -477,7 +477,7 @@ describe('Controller: Delete sales order', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -487,7 +487,7 @@ describe('Controller: Delete sales order', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: dayjs().unix(),
                 invoiceNumber: 'invoice-number-1',
             })
@@ -501,7 +501,7 @@ describe('Controller: Delete sales order', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/sales-orders/${salesOrder._id}`)
+            .delete(`/api/v1/sales-orders/${salesOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -515,7 +515,7 @@ describe('Controller: Delete sales order', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/sales-orders/${salesOrder._id}`)
+            .delete(`/api/v1/sales-orders/${salesOrder.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -524,7 +524,7 @@ describe('Controller: Delete sales order', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().delete(
-            `/api/v1/sales-orders/${salesOrder._id}`
+            `/api/v1/sales-orders/${salesOrder.id}`
         )
 
         expect(res.statusCode).to.equal(401)

@@ -75,7 +75,7 @@ describe('Update User', () => {
     it('Success: update user using correct data', async () => {
         const createdUser = await UsersModule.createUser(testdata.admin1)
         const updatedUser = await UsersModule.updateUser(
-            createdUser[1]._id,
+            createdUser[1].id,
             testdata.employee1
         )
 
@@ -88,7 +88,7 @@ describe('Update User', () => {
 
     it('Fail: update user using invalid data', async () => {
         const createdUser = await UsersModule.createUser(testdata.admin1)
-        const updatedUser = await UsersModule.updateUser(createdUser[1]._id, {
+        const updatedUser = await UsersModule.updateUser(createdUser[1].id, {
             email: 'invalid-email',
             role: 'invalid-role',
         })
@@ -106,7 +106,7 @@ describe('Update User', () => {
         await UsersModule.createUser(testdata.employee1)
         const createdUser = await UsersModule.createUser(testdata.admin1)
         const updatedUser = await UsersModule.updateUser(
-            createdUser[1]._id,
+            createdUser[1].id,
             testdata.employee1
         )
 
@@ -121,20 +121,20 @@ describe('Delete User', () => {
     it('Success: delete user', async () => {
         const createdUser = await UsersModule.createUser(testdata.admin1)
         const deleteUser = await UsersModule.deleteUser({
-            _id: createdUser[1]._id,
+            _id: createdUser[1].id,
         })
         expect(deleteUser[0]).to.equal(200)
-        const foundUser = await UsersModule.getUserById(createdUser[1]._id)
+        const foundUser = await UsersModule.getUserById(createdUser[1].id)
         expect(foundUser[0]).to.equal(404)
     })
 
     it('Success: delete user using string id', async () => {
         const createdUser = await UsersModule.createUser(testdata.admin1)
         const deleteUser = await UsersModule.deleteUser({
-            _id: createdUser[1]._id.toString(),
+            _id: createdUser[1].id.toString(),
         })
         expect(deleteUser[0]).to.equal(200)
-        const foundUser = await UsersModule.getUserById(createdUser[1]._id)
+        const foundUser = await UsersModule.getUserById(createdUser[1].id)
         expect(foundUser[0]).to.equal(404)
     })
 })

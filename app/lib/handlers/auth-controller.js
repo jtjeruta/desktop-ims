@@ -21,9 +21,7 @@ module.exports.login = async (req) => {
         return Response.json({ message: 'Wrong username or password.' }, { status: 400 })
     }
 
-    const getUserResponse = await UsersModule.getUser({
-        $or: [{ email }, { username: email }],
-    })
+    const getUserResponse = await UsersModule.findUserByEmailOrUsername(email)
 
     if (!activeUser(getUserResponse)) {
         return Response.json({ message: 'Wrong username or password.' }, { status: 400 })
@@ -71,7 +69,7 @@ module.exports.verifyToken = async (req) => {
 }
 
 module.exports.setup = async (req) => {
-    const userRes = await UsersModule.getUser({})
+    const userRes = await UsersModule.anyUser()
     if (userRes[0] !== 404)
         return Response.json({ message: 'User already exists.' }, { status: 400 })
 
@@ -86,7 +84,7 @@ module.exports.setup = async (req) => {
 }
 
 module.exports.needsSetup = async (req) => {
-    const userRes = await UsersModule.getUser({})
+    const userRes = await UsersModule.anyUser()
     if (![404, 200].includes(userRes[0]))
         return Response.json(userRes[1], { status: userRes[0] })
     return Response.json({ needsSetup: userRes[0] === 404 }, { status: 200 })
@@ -108,9 +106,7 @@ module.exports.forgotPassword = async (req) => {
         return Response.json({ message: 'Invalid code.' }, { status: 400 })
     }
 
-    const getUserResponse = await UsersModule.getUser({
-        $or: [{ email }, { username: email }],
-    })
+    const getUserResponse = await UsersModule.findUserByEmailOrUsername(email)
 
     if (!activeUser(getUserResponse)) {
         return Response.json({ message: 'Invalid code.' }, { status: 400 })

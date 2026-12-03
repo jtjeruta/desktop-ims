@@ -25,11 +25,11 @@ describe('Controller: List expenses', () => {
         const expenseRes = await Promise.all([
             ExpensesModule.createExpense({
                 ...testdata.expense1,
-                user: created.admin._id,
+                user: created.admin.id,
             }),
             ExpensesModule.createExpense({
                 ...testdata.expense2,
-                user: created.employee._id,
+                user: created.employee.id,
             }),
         ])
 
@@ -161,7 +161,7 @@ describe('Controller: Update expense', () => {
         await UsersModule.createUser(testdata.employee1)
         const expenseRes = await ExpensesModule.createExpense({
             ...testdata.expense1,
-            user: admin[1]._id,
+            user: admin[1].id,
         })
         expense = expenseRes[1]
     })
@@ -173,7 +173,7 @@ describe('Controller: Update expense', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/expenses/${expense._id}`)
+            .put(`/api/v1/expenses/${expense.id}`)
             .send(testdata.expense2)
             .set('Authorization', token)
 
@@ -194,7 +194,7 @@ describe('Controller: Update expense', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/expenses/${expense._id}`)
+            .put(`/api/v1/expenses/${expense.id}`)
             .send({ name: '' })
             .set('Authorization', token)
 
@@ -211,7 +211,7 @@ describe('Controller: Update expense', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/expenses/${expense._id}`)
+            .put(`/api/v1/expenses/${expense.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -221,7 +221,7 @@ describe('Controller: Update expense', () => {
     })
 
     it('Fail: run as unauthorized', async () => {
-        const res = await request().put(`/api/v1/expenses/${expense._id}`)
+        const res = await request().put(`/api/v1/expenses/${expense.id}`)
 
         expect(res.statusCode).to.equal(401)
         expect(res.body).to.deep.equal({
@@ -240,7 +240,7 @@ describe('Controller: Delete expense', () => {
         await UsersModule.createUser(testdata.employee1)
         const expenseRes = await ExpensesModule.createExpense({
             ...testdata.expense1,
-            user: admin[1]._id,
+            user: admin[1].id,
         })
         expense = expenseRes[1]
     })
@@ -252,7 +252,7 @@ describe('Controller: Delete expense', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/expenses/${expense._id}`)
+            .delete(`/api/v1/expenses/${expense.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -265,7 +265,7 @@ describe('Controller: Delete expense', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/expenses/${expense._id}`)
+            .delete(`/api/v1/expenses/${expense.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -275,7 +275,7 @@ describe('Controller: Delete expense', () => {
     })
 
     it('Fail: run as unauthorized', async () => {
-        const res = await request().delete(`/api/v1/expenses/${expense._id}`)
+        const res = await request().delete(`/api/v1/expenses/${expense.id}`)
 
         expect(res.statusCode).to.equal(401)
         expect(res.body).to.deep.equal({

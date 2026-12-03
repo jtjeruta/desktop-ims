@@ -25,11 +25,11 @@ describe('Controller: List receivables', () => {
         const receivableRes = await Promise.all([
             ReceivablesModule.createReceivable({
                 ...testdata.receivable1,
-                user: created.admin._id,
+                user: created.admin.id,
             }),
             ReceivablesModule.createReceivable({
                 ...testdata.receivable2,
-                user: created.employee._id,
+                user: created.employee.id,
             }),
         ])
 
@@ -161,7 +161,7 @@ describe('Controller: Update receivable', () => {
         await UsersModule.createUser(testdata.employee1)
         const receivableRes = await ReceivablesModule.createReceivable({
             ...testdata.receivable1,
-            user: admin[1]._id,
+            user: admin[1].id,
         })
         receivable = receivableRes[1]
     })
@@ -173,7 +173,7 @@ describe('Controller: Update receivable', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/receivables/${receivable._id}`)
+            .put(`/api/v1/receivables/${receivable.id}`)
             .send(testdata.receivable2)
             .set('Authorization', token)
 
@@ -194,7 +194,7 @@ describe('Controller: Update receivable', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/receivables/${receivable._id}`)
+            .put(`/api/v1/receivables/${receivable.id}`)
             .send({ name: '' })
             .set('Authorization', token)
 
@@ -211,7 +211,7 @@ describe('Controller: Update receivable', () => {
         })
 
         const res = await request()
-            .put(`/api/v1/receivables/${receivable._id}`)
+            .put(`/api/v1/receivables/${receivable.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -222,7 +222,7 @@ describe('Controller: Update receivable', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().put(
-            `/api/v1/receivables/${receivable._id}`
+            `/api/v1/receivables/${receivable.id}`
         )
 
         expect(res.statusCode).to.equal(401)
@@ -242,7 +242,7 @@ describe('Controller: Delete receivable', () => {
         await UsersModule.createUser(testdata.employee1)
         const receivableRes = await ReceivablesModule.createReceivable({
             ...testdata.receivable1,
-            user: admin[1]._id,
+            user: admin[1].id,
         })
         receivable = receivableRes[1]
     })
@@ -254,7 +254,7 @@ describe('Controller: Delete receivable', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/receivables/${receivable._id}`)
+            .delete(`/api/v1/receivables/${receivable.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(200)
@@ -267,7 +267,7 @@ describe('Controller: Delete receivable', () => {
         })
 
         const res = await request()
-            .delete(`/api/v1/receivables/${receivable._id}`)
+            .delete(`/api/v1/receivables/${receivable.id}`)
             .set('Authorization', token)
 
         expect(res.statusCode).to.equal(401)
@@ -278,7 +278,7 @@ describe('Controller: Delete receivable', () => {
 
     it('Fail: run as unauthorized', async () => {
         const res = await request().delete(
-            `/api/v1/receivables/${receivable._id}`
+            `/api/v1/receivables/${receivable.id}`
         )
 
         expect(res.statusCode).to.equal(401)

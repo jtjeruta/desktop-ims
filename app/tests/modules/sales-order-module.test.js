@@ -1,5 +1,5 @@
 const { expect } = require('chai')
-const dayjs = require('../../lib/dayjs')
+const dayjs = require('../../lib/clock')
 
 const SalesOrdersModule = require('../../lib/modules/sales-orders-module')
 const ProductsModule = require('../../lib/modules/products-module')
@@ -27,7 +27,7 @@ describe('Module: Create Sales Order', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -37,7 +37,7 @@ describe('Module: Create Sales Order', () => {
                     },
                 },
             ],
-            customer: customer._id,
+            customer: customer.id,
             orderDate: 12345,
             invoiceNumber: 'invoice-number-1',
         })
@@ -54,7 +54,7 @@ describe('Module: Create Sales Order', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -106,7 +106,7 @@ describe('Module: List SalesOrders', () => {
             products: [
                 {
                     id: 'test_product_1',
-                    product: product._id,
+                    product: product.id,
                     quantity: 100,
                     itemPrice: 10,
                     warehouse,
@@ -116,7 +116,7 @@ describe('Module: List SalesOrders', () => {
                     },
                 },
             ],
-            customer: customer._id,
+            customer: customer.id,
             orderDate: 12345,
             invoiceNumber: 'invoice-number-1',
         })
@@ -152,7 +152,7 @@ describe('Module: Get SalesOrder by id', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -162,7 +162,7 @@ describe('Module: Get SalesOrder by id', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number-1',
             })
@@ -171,12 +171,12 @@ describe('Module: Get SalesOrder by id', () => {
 
     it('Success: given correct id', async () => {
         const foundSalesOrder = await SalesOrdersModule.getSalesOrderById(
-            salesOrder._id
+            salesOrder.id
         )
 
         expect(foundSalesOrder[0]).to.equal(200)
-        expect(foundSalesOrder[1]._id.toString()).to.equal(
-            salesOrder._id.toString()
+        expect(foundSalesOrder[1].id.toString()).to.equal(
+            salesOrder.id.toString()
         )
         expect(foundSalesOrder[1].customer.name).to.equal(
             testdata.customer1.name
@@ -215,7 +215,7 @@ describe('Module: Update SalesOrder', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product1._id,
+                        product: product1.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -225,7 +225,7 @@ describe('Module: Update SalesOrder', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number-1',
             })
@@ -234,13 +234,13 @@ describe('Module: Update SalesOrder', () => {
 
     it('Success: using correct data', async () => {
         const updatedSalesOrder = await SalesOrdersModule.updateSalesOrder(
-            salesOrder._id,
+            salesOrder.id,
             {
                 products: [
                     ...salesOrder.products,
                     {
                         id: 'test_product_2',
-                        product: product2._id,
+                        product: product2.id,
                         quantity: 200,
                         itemPrice: 20,
                         warehouse,
@@ -266,7 +266,7 @@ describe('Module: Update SalesOrder', () => {
 
     it('Fail: using invalid data', async () => {
         const updatedSalesOrder = await SalesOrdersModule.updateSalesOrder(
-            salesOrder._id,
+            salesOrder.id,
             {
                 products: [],
                 customer: null,
@@ -298,7 +298,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse: null,
@@ -308,7 +308,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -335,7 +335,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -345,7 +345,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -371,7 +371,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse: null,
@@ -381,7 +381,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -408,7 +408,7 @@ describe('Module: Apply Product Stock Changes', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product._id,
+                        product: product.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -418,7 +418,7 @@ describe('Module: Apply Product Stock Changes', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number',
             })
@@ -456,7 +456,7 @@ describe('Module: Delete SalesOrder', () => {
                 products: [
                     {
                         id: 'test_product_1',
-                        product: product1._id,
+                        product: product1.id,
                         quantity: 100,
                         itemPrice: 10,
                         warehouse,
@@ -466,7 +466,7 @@ describe('Module: Delete SalesOrder', () => {
                         },
                     },
                 ],
-                customer: customer._id,
+                customer: customer.id,
                 orderDate: 12345,
                 invoiceNumber: 'invoice-number-1',
             })
@@ -475,10 +475,10 @@ describe('Module: Delete SalesOrder', () => {
 
     it('Success: using correct data', async () => {
         const deletedSalesOrder = await SalesOrdersModule.deleteSalesOrderById(
-            salesOrder._id
+            salesOrder.id
         )
         const getSalesOrder = await SalesOrdersModule.getSalesOrderById(
-            salesOrder._id
+            salesOrder.id
         )
         expect(deletedSalesOrder[0]).to.equal(200)
         expect(getSalesOrder[0]).to.equal(404)
