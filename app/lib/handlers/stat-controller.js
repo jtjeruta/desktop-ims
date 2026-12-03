@@ -324,6 +324,60 @@ module.exports.getTotalReceivables = async (req) => {
     return Response.json({ totalReceivables: total }, { status: 200 })
 }
 
+module.exports.getDailyStats = async (req) => {
+    const range = dateRangeOrError(req.query)
+    if (range instanceof Response) return range
+    const { startDate, endDate } = range
+
+    const [salesOrdersRes, purchaseOrdersRes] = await Promise.all([
+        SalesOrderModule.listSalesOrders({ startDate, endDate }),
+        PurchaseOrderModule.listPurchaseOrders({ startDate, endDate }),
+    ])
+
+    if (salesOrdersRes[0] !== 200) {
+        return Response.json(salesOrdersRes[1], { status: salesOrdersRes[0] })
+    }
+    if (purchaseOrdersRes[0] !== 200) {
+        return Response.json(purchaseOrdersRes[1], { status: purchaseOrdersRes[0] })
+    }
+
+    const offsetMinutes = Number(req.query.tzOffset)
+    const shift = Number.isFinite(offsetMinutes) ? offsetMinutes * 60 : 0
+    const dayKey = (unix) => {
+        const shifted = new Date((unix + shift) * 1000)
+        const month = String(shifted.getUTCMonth() + 1).padStart(2, '0')
+        const day = String(shifted.getUTCDate()).padStart(2, '0')
+        return `${shifted.getUTCFullYear()}-${month}-${day}`
+    }
+
+    const salesByDay = new Map()
+    const costByDay = new Map()
+    const add = (totals, order) => {
+        if (order.orderDate == null) return
+        const key = dayKey(order.orderDate)
+        totals.set(key, (totals.get(key) || 0) + Number(order.total || 0))
+    }
+    salesOrdersRes[1].forEach((order) => add(salesByDay, order))
+    purchaseOrdersRes[1].forEach((order) => add(costByDay, order))
+
+    const days = []
+    let cursor = Math.floor((startDate + shift) / 86400) * 86400
+    const last = Math.floor((endDate + shift) / 86400) * 86400
+    let guard = 0
+    while (cursor <= last && guard < 400) {
+        const key = dayKey(cursor - shift)
+        days.push({
+            date: key,
+            sales: salesByDay.get(key) || 0,
+            cost: costByDay.get(key) || 0,
+        })
+        cursor += 86400
+        guard += 1
+    }
+
+    return Response.json({ days }, { status: 200 })
+}
+
 module.exports.calculateAverageCost = (currentQty, currentCost, purchases) => {
     let totalCost = 0
     let totalQty = 0

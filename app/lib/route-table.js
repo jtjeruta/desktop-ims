@@ -455,6 +455,15 @@ const routes = [
         }),
     },
     {
+        key: 'getDailyStats',
+        method: 'GET',
+        path: '/api/v1/stats/daily',
+        handler: adapt(Stat.getDailyStats, {
+            path: '/api/v1/stats/daily',
+            auth: 'admin',
+        }),
+    },
+    {
         key: 'listExpenses',
         method: 'GET',
         path: '/api/v1/expenses',

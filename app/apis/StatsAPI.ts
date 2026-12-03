@@ -60,3 +60,17 @@ export const listCostReports = (startDate: number, endDate: number) =>
             response.data.purchaseReports,
         ])
         .catch((err): [false, string] => [false, err.response?.message])
+
+export type DailyStat = { date: string; sales: number; cost: number }
+
+export const getDailyStats = (
+    startDate: number,
+    endDate: number,
+    tzOffset = -new Date().getTimezoneOffset()
+) =>
+    Axios()
+        .get(
+            `/api/v1/stats/daily?startDate=${startDate}&endDate=${endDate}&tzOffset=${tzOffset}`
+        )
+        .then((response): [true, DailyStat[]] => [true, response.data.days])
+        .catch((err): [false, string] => [false, err.response?.message])

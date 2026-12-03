@@ -34,9 +34,9 @@ const Root = styled.div`
                 cursor: not-allowed;
             }
             &.selected {
-                color: rgb(13, 148, 136);
-                border-color: rgb(13, 148, 136);
-                background-color: rgb(240 253 250);
+                color: white;
+                border-color: rgb(15 23 42);
+                background-color: rgb(15 23 42);
             }
         }
     }

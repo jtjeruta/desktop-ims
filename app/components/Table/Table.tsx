@@ -87,14 +87,14 @@ const Table: FC<Props> = (props) => {
         <>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left text-gray-500">
-                    <thead className="text-xs text-gray-700 uppercase">
+                    <thead>
                         <tr>
                             {props.columns.map((col) => (
                                 <th
                                     key={col.title}
                                     className={clsx(
-                                        'pl-6 py-3 text-xs font-medium leading-4 tracking-wider whitespace-nowrap',
-                                        'text-left text-gray-500 uppercase border-b border-gray-200',
+                                        'pl-6 py-3 text-[11px] font-medium tracking-wide whitespace-nowrap',
+                                        'text-left text-gray-400 border-b border-[#f0ebe3]',
                                         col.headerClsx,
                                         col.sort && 'cursor-pointer'
                                     )}
@@ -125,9 +125,21 @@ const Table: FC<Props> = (props) => {
                     <tbody className="bg-white">
                         {props.loading ? (
                             <>
-                                <TableRow columns={props.columns} loading />
-                                <TableRow columns={props.columns} loading />
-                                <TableRow columns={props.columns} loading />
+                                <TableRow
+                                    key="loading-1"
+                                    columns={props.columns}
+                                    loading
+                                />
+                                <TableRow
+                                    key="loading-2"
+                                    columns={props.columns}
+                                    loading
+                                />
+                                <TableRow
+                                    key="loading-3"
+                                    columns={props.columns}
+                                    loading
+                                />
                             </>
                         ) : filteredRows.length > 0 ? (
                             filteredRows.map((row) => (
@@ -182,7 +194,7 @@ const TableRow: FC<TableRow> = (props) => {
                 <td
                     key={col.title}
                     className={clsx(
-                        'px-6 py-3 border-b border-gray-200 whitespace-nowrap',
+                        'px-6 py-3.5 border-b border-[#f6f1ea] text-gray-700 whitespace-nowrap',
                         col.bodyClsx
                     )}
                 >

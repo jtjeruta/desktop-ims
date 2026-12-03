@@ -5,7 +5,6 @@ import { RiDashboardLine } from 'react-icons/ri'
 import { MdPointOfSale } from 'react-icons/md'
 import {
     FaBoxes,
-    // FaQrcode,
     FaStore,
     FaTags,
     FaTape,
@@ -15,7 +14,6 @@ import {
 import { useAppContext } from '../../contexts/AppContext/AppContext'
 import { useAuthContext } from '../../contexts/AuthContext/AuthContext'
 import { FiLogOut } from 'react-icons/fi'
-import Button from '../Button/Button'
 import { GiExpense, GiReceiveMoney } from 'react-icons/gi'
 
 type PageGroupType = {
@@ -74,7 +72,9 @@ const Sidebar = () => {
         },
         {
             text: 'Warehouses',
-            active: pathname === '/warehouses',
+            active:
+                pathname === '/warehouses' ||
+                pathname.startsWith('/warehouses/'),
             icon: FaWarehouse,
             onClick: () => sideBarRedirect('/warehouses'),
         },
@@ -104,12 +104,6 @@ const Sidebar = () => {
             icon: FaUsers,
             onClick: () => sideBarRedirect('/users'),
         },
-        // {
-        //     text: 'Connect',
-        //     active: pathname === '/connect',
-        //     icon: FaQrcode,
-        //     onClick: () => sideBarRedirect('/connect'),
-        // },
         {
             text: 'Backups',
             active: pathname === '/backups',
@@ -132,57 +126,64 @@ const Sidebar = () => {
     return (
         <div
             className={clsx(
-                'transition-all border-r border-gray-300 absolute md:static h-full z-10 overflow-x-hidden',
+                'transition-all absolute md:static h-full z-20 overflow-x-hidden shrink-0',
                 AuthContext.user?.role === 'admin'
                     ? AppContext.sidebarOpen
                         ? 'w-64'
-                        : 'w-0 md:w-64 md:min-w-fit'
+                        : 'w-0 md:w-64'
                     : 'w-0'
             )}
         >
-            <div className="bg-white w-64 p-6 border-r border-gray-300 h-full flex flex-col justify-between">
-                <div className="flex flex-col gap-10">
+            <div className="bg-[#fbfaf7] w-64 h-full flex flex-col border-r border-[#ece7df]">
+                <div className="flex items-center gap-3 px-5 pt-6 pb-2">
+                    <div className="h-9 w-9 rounded-lg bg-slate-900 text-white flex items-center justify-center text-sm font-semibold">
+                        I
+                    </div>
+                    <div>
+                        <p className="text-sm font-semibold tracking-wide text-slate-900">
+                            INVENTORY
+                        </p>
+                        <p className="text-xs text-gray-400">System Ledger</p>
+                    </div>
+                </div>
+                <div className="flex flex-col gap-6 px-3 py-4 overflow-y-auto">
                     {pageGroups.map((pageGroup) => (
-                        <div
-                            key={pageGroup.title}
-                            className="flex flex-col gap-4"
-                        >
-                            <p className="uppercase text-xs text-gray-600 tracking-wider">
+                        <div key={pageGroup.title} className="flex flex-col gap-1">
+                            <p className="px-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-gray-400">
                                 {pageGroup.title}
                             </p>
                             {pageGroup.pages.map((page) => (
-                                <a
+                                <button
                                     key={page.text}
+                                    type="button"
                                     className={clsx(
-                                        'capitalize text-sm cursor-pointer',
-                                        'transition ease-in-out duration-200 hover:text-teal-600',
-                                        page.active && 'text-teal-600'
+                                        'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-left cursor-pointer',
+                                        page.active
+                                            ? 'bg-[#f6e6d8] text-[#c45c26] font-medium'
+                                            : 'text-gray-600 hover:bg-white'
                                     )}
                                     onClick={page.onClick}
                                 >
-                                    <div className="flex items-center gap-2">
-                                        {page.icon && <page.icon />}
-                                        <span>{page.text}</span>
-                                    </div>
-                                </a>
+                                    {page.icon && <page.icon className="text-base" />}
+                                    <span>{page.text}</span>
+                                </button>
                             ))}
                         </div>
                     ))}
                 </div>
-
-                <Button
-                    className="md:hidden"
-                    color="secondary"
-                    onClick={() => {
-                        AuthContext.logout()
-                        router.push('/login')
-                    }}
-                >
-                    <div className="flex items-center gap-2">
-                        <FiLogOut fontSize={18} />
-                        <span>Logout</span>
-                    </div>
-                </Button>
+                <div className="mt-auto p-4">
+                    <button
+                        type="button"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2.5 text-sm text-white cursor-pointer"
+                        onClick={() => {
+                            AuthContext.logout()
+                            router.push('/login')
+                        }}
+                    >
+                        <FiLogOut />
+                        <span>Log Out</span>
+                    </button>
+                </div>
             </div>
         </div>
     )

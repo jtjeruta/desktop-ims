@@ -11,10 +11,10 @@ type Props = {
 }
 
 const CardContainer = styled.div`
-    border-radius: 0.25rem;
+    border-radius: 0.9rem;
     background-color: #fff;
-    border-width: 1px;
-    border-color: #e2e8f0;
+    border: 1px solid #ece7df;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
 `
 
 const Card: FC<Props> = (props) => (

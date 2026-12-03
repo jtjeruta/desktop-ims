@@ -74,6 +74,10 @@ export const routes: Route[] = [
         access: 'admin',
     },
     {
+        pathname: '/warehouses/[warehouseId]',
+        access: 'admin',
+    },
+    {
         pathname: '/expenses',
         access: 'admin',
     },

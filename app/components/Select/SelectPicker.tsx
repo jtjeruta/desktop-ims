@@ -44,6 +44,7 @@ const SelectPicker: FC<Props> = (props) => {
                 </label>
             )}
             <Select
+                instanceId={props.name}
                 defaultValue={props.defaultValue}
                 required={props.required}
                 isDisabled={props.disabled}

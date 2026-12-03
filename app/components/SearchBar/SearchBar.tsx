@@ -6,6 +6,7 @@ type Props = {
     onSearch: (value: string) => void
     placeholder?: string
     inputClass?: string
+    defaultValue?: string
 }
 
 let timeout: NodeJS.Timeout
@@ -30,6 +31,7 @@ const SearchBar: FC<Props> = (props) => {
                     props.inputClass
                 )}
                 placeholder={props.placeholder || 'Search...'}
+                defaultValue={props.defaultValue}
                 onInput={onSearch}
             />
         </div>

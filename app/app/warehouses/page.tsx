@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import clsx from 'clsx'
+import Link from 'next/link'
 import Button from '../../components/Button/Button'
 import Card from '../../components/Card/Card'
 import Table from '../../components/Table/Table'
@@ -12,7 +12,7 @@ import {
     WarehouseContextProvider,
     useWarehouseContext,
 } from '../../contexts/WarehouseContext/WarehouseContext'
-import { Warehouse } from '../../contexts/WarehouseContext/types'
+import { Warehouse, WarehouseProduct } from '../../contexts/WarehouseContext/types'
 import { escapeRegExp } from '../../utils'
 import AddEditWarehouseDialog from '../../components/AddEditWarehouseDialog/AddEditWarehouseDialog'
 import TransferStockDialog from '../../components/TransferStockDialog/TransferStockDialog'
@@ -21,31 +21,38 @@ import {
     useProductContext,
 } from '../../contexts/ProductContext/ProductContext'
 import SearchBar from '../../components/SearchBar/SearchBar'
-import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { ActionButton } from '../../components/ActionButton/ActionButton'
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog'
+
+const inStockProducts = (warehouse: Warehouse) =>
+    warehouse.products.filter((product) => product.stock > 0)
+
+const nameMatches = (name: string, search: string) =>
+    new RegExp(escapeRegExp(search), 'i').test(name)
+
+const matchingProducts = (products: WarehouseProduct[], search: string) => {
+    if (!search.trim()) return []
+    return products.filter((product) =>
+        nameMatches(product.source.name, search)
+    )
+}
 
 const WarehousesPageContent = () => {
     const AppContext = useAppContext()
     const WarehouseContext = useWarehouseContext()
     const ProductContext = useProductContext()
     const router = useRouter()
-    const md = useMediaQuery('md')
     const [search, setSearch] = useState<string>('')
-    const [openedWarehouse, setOpenedWarehouse] = useState<string | null>(null)
-    const maxProductsToShow = md ? 3 : 1
     const [page, setPage] = useState<number>(0)
 
     const filteredWarehouses = (WarehouseContext.warehouses || []).filter(
         (warehouse) => {
-            const regex = new RegExp(escapeRegExp(search), 'igm')
-
-            const products = warehouse.products
-                .filter((product) => product.stock > 0)
-                .map((product) => product.source.name)
+            const products = inStockProducts(warehouse).map(
+                (product) => product.source.name
+            )
 
             return [warehouse.name, ...products].some((item) =>
-                regex.test(`${item}`)
+                nameMatches(`${item}`, search)
             )
         }
     )
@@ -73,8 +80,8 @@ const WarehousesPageContent = () => {
         <UserLayout>
             <div className="flex justify-end mb-4 gap-3">
                 <SearchBar
-                    onSearch={(search) => {
-                        setSearch(search)
+                    onSearch={(value) => {
+                        setSearch(value)
                         setPage(0)
                     }}
                     inputClass="!text-base h-full !bg-white"
@@ -98,134 +105,58 @@ const WarehousesPageContent = () => {
                             title: 'Name',
                             format: (row) => {
                                 const warehouse = row as Warehouse
+                                const matched = matchingProducts(
+                                    inStockProducts(warehouse),
+                                    search
+                                )
+                                const href =
+                                    matched.length > 0
+                                        ? `/warehouses/${warehouse.id}?q=${encodeURIComponent(search)}`
+                                        : `/warehouses/${warehouse.id}`
                                 return (
-                                    <div
-                                        className="hover:text-teal-600 cursor-pointer"
-                                        onClick={() => {
-                                            WarehouseContext.setSelectedWarehouse(
-                                                warehouse
-                                            )
-                                            AppContext.openDialog(
-                                                'add-edit-warehouse-dialog'
-                                            )
-                                        }}
-                                    >
-                                        {warehouse.name}
-                                    </div>
+                                    <span className="hover:text-teal-600 cursor-pointer">
+                                        <Link href={href}>{warehouse.name}</Link>
+                                    </span>
                                 )
                             },
                             sort: (warehouse) => warehouse.name,
-                            bodyClsx: 'align-top',
                         },
                         {
                             title: 'Products',
                             format: (row) => {
                                 const warehouse = row as Warehouse
-                                const filteredProducts =
-                                    warehouse.products.filter(
-                                        (wp) => wp.stock > 0
-                                    )
-
-                                const searchedProducts =
-                                    filteredProducts.filter((product) =>
-                                        new RegExp(search, 'igm').test(
-                                            product.source.name
-                                        )
-                                    )
-
-                                const isOpen = warehouse.id === openedWarehouse
-                                return (
-                                    <div className="flex flex-col gap-1">
-                                        <div
-                                            className={clsx([
-                                                'flex gap-1 transition-all max-h-12 overflow-auto duration-500',
-                                                isOpen && '!max-h-0',
-                                            ])}
-                                        >
-                                            {searchedProducts
-                                                .filter(
-                                                    (_, i) =>
-                                                        i < maxProductsToShow
-                                                )
-                                                .map((whp) => (
-                                                    <div
-                                                        className="flex overflow-hidden border rounded border-blue-400 p-2 cursor-pointer hover:bg-gray-50"
-                                                        key={whp.source.id}
-                                                        onClick={() =>
-                                                            router.push(
-                                                                `/inventory/${whp.source.id}`
-                                                            )
-                                                        }
-                                                    >
-                                                        <span className="truncate">
-                                                            {whp.source.name}
-                                                        </span>
-                                                        <span className="grow ml-2 bg-blue-400 rounded px-2 text-white">
-                                                            {whp.stock}
-                                                        </span>
-                                                    </div>
-                                                ))}
-
-                                            {filteredProducts.length >
-                                                maxProductsToShow && (
-                                                <Button
-                                                    className="grow border rounded border-blue-400 p-2"
-                                                    onClick={() =>
-                                                        setOpenedWarehouse(
-                                                            warehouse.id
-                                                        )
-                                                    }
-                                                >
-                                                    <span>
-                                                        {filteredProducts.length -
-                                                            maxProductsToShow}{' '}
-                                                        more...
-                                                    </span>
-                                                </Button>
-                                            )}
-                                        </div>
-                                        <div
-                                            className={clsx([
-                                                'flex gap-1 flex-col transition-all overflow-auto max-h-0 duration-500',
-                                                isOpen && '!max-h-screen',
-                                            ])}
-                                        >
-                                            {searchedProducts.map((whp) => (
-                                                <div
-                                                    className="flex justify-between border rounded border-blue-400 p-2 cursor-pointer hover:bg-gray-50"
-                                                    key={whp.source.id}
-                                                    onClick={() =>
-                                                        router.push(
-                                                            `/inventory/${whp.source.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    <span>
-                                                        {whp.source.name}
-                                                    </span>
-                                                    <span className="ml-2 bg-blue-400 rounded px-2 text-white">
-                                                        {whp.stock}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                            <Button
-                                                style="outline"
-                                                color="secondary"
-                                                onClick={() =>
-                                                    setOpenedWarehouse(null)
-                                                }
-                                            >
-                                                Show less...
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )
+                                const stocked = inStockProducts(warehouse)
+                                const matched = matchingProducts(stocked, search)
+                                const count =
+                                    matched.length > 0
+                                        ? matched.length
+                                        : stocked.length
+                                return matched.length > 0
+                                    ? `${count} ${count === 1 ? 'match' : 'matches'}`
+                                    : count
                             },
-                            bodyClsx: 'max-w-xs',
+                            sort: (warehouse) =>
+                                inStockProducts(warehouse as Warehouse).length,
+                        },
+                        {
+                            title: 'Units',
+                            format: (row) => {
+                                const warehouse = row as Warehouse
+                                const units = inStockProducts(warehouse).reduce(
+                                    (sum, product) => sum + product.stock,
+                                    0
+                                )
+                                return units.toLocaleString()
+                            },
+                            sort: (warehouse) =>
+                                inStockProducts(warehouse as Warehouse).reduce(
+                                    (sum, product) => sum + product.stock,
+                                    0
+                                ),
                         },
                         {
                             title: ' ',
-                            bodyClsx: 'w-0 align-top',
+                            bodyClsx: 'w-0',
                             format: (row) => {
                                 const warehouse = row as Warehouse
                                 return (
