@@ -112,17 +112,18 @@ module.exports.updateProduct = async (req, res) => {
     }, {})
     updateDoc.modifiedBy = req.con._id
 
-    const [duplicateProductRes, warehousesRes] = await Promise.all([
-        ProductsModule.getProduct(
-            {
-                $or: [{ name: updateDoc.name }, { sku: updateDoc.sku }],
-                archived: false,
-                _id: { $ne: productId },
-            },
-            session
-        ),
-        WarehousesModule.listWarehouses({ product: productId }, session),
-    ])
+    const duplicateProductRes = await ProductsModule.getProduct(
+        {
+            $or: [{ name: updateDoc.name }, { sku: updateDoc.sku }],
+            archived: false,
+            _id: { $ne: productId },
+        },
+        session
+    )
+    const warehousesRes = await WarehousesModule.listWarehouses(
+        { 'products.source': productId },
+        session
+    )
 
     if (duplicateProductRes[0] !== 404) {
         await session.endSession()
@@ -164,20 +165,19 @@ module.exports.updateProduct = async (req, res) => {
         newProductId = createProductRes[1].id
         updateDoc = { archived: true }
 
-        await Promise.all(
-            warehousesRes[1].map((wh) => {
-                const foundProduct = wh.products.find(
-                    (p) => p.source.id === productId
-                )
-                if (!foundProduct) return
-                return WarehousesModule.updateWarehouseProduct(
-                    wh.id,
-                    newProductId,
-                    foundProduct.stock,
-                    session
-                )
+        for (const wh of warehousesRes[1]) {
+            const foundProduct = wh.products.find((p) => {
+                const sourceId = (p.source?._id ?? p.source)?.toString()
+                return sourceId === String(productId)
             })
-        )
+            if (!foundProduct) continue
+            await WarehousesModule.updateWarehouseProduct(
+                wh.id,
+                newProductId,
+                foundProduct.stock,
+                session
+            )
+        }
     }
 
     const updateProductRes = await ProductsModule.updateProduct(
@@ -235,14 +235,20 @@ module.exports.transferStock = async (req, res) => {
         })
     }
 
-    const [getTransferFromRes, getTransferToRes] = await Promise.all([
+    const getTransferFromRes =
         req.body.transferFrom === 'store'
-            ? ProductsModule.getProductById(req.params.productId, session)
-            : WarehousesModule.getWarehouseById(req.body.transferFrom, session),
+            ? await ProductsModule.getProductById(req.params.productId, session)
+            : await WarehousesModule.getWarehouseById(
+                  req.body.transferFrom,
+                  session
+              )
+    const getTransferToRes =
         req.body.transferTo === 'store'
-            ? ProductsModule.getProductById(req.params.productId, session)
-            : WarehousesModule.getWarehouseById(req.body.transferTo, session),
-    ])
+            ? await ProductsModule.getProductById(req.params.productId, session)
+            : await WarehousesModule.getWarehouseById(
+                  req.body.transferTo,
+                  session
+              )
 
     if (getTransferFromRes[0] !== 200) {
         await session.endSession()
@@ -295,32 +301,33 @@ module.exports.transferStock = async (req, res) => {
     const newTransferFromStock = (transferFrom.stock ?? 0) - req.body.amount
     const newTransferToStock = (transferTo?.stock ?? 0) + req.body.amount
 
-    const updateStockRes = await Promise.all([
+    const updateFromRes =
         req.body.transferFrom === 'store'
-            ? ProductsModule.updateProduct(
+            ? await ProductsModule.updateProduct(
                   req.params.productId,
                   { stock: newTransferFromStock },
                   session
               )
-            : WarehousesModule.updateWarehouseProduct(
+            : await WarehousesModule.updateWarehouseProduct(
                   req.body.transferFrom,
                   req.params.productId,
                   newTransferFromStock,
                   session
-              ),
+              )
+    const updateToRes =
         req.body.transferTo === 'store'
-            ? ProductsModule.updateProduct(
+            ? await ProductsModule.updateProduct(
                   req.params.productId,
                   { stock: newTransferToStock },
                   session
               )
-            : WarehousesModule.updateWarehouseProduct(
+            : await WarehousesModule.updateWarehouseProduct(
                   req.body.transferTo,
                   req.params.productId,
                   newTransferToStock,
                   session
-              ),
-    ])
+              )
+    const updateStockRes = [updateFromRes, updateToRes]
 
     const failedUpdateStockRes = updateStockRes.find(
         (result) => result[0] !== 200

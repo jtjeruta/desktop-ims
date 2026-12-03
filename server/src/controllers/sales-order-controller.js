@@ -24,11 +24,12 @@ module.exports.createSalesOrder = async (req, res) => {
     }
 
     // Validate products
-    const validatedProducts = await Promise.all(
-        (req.body.products || []).map((product) =>
-            ProductsModule.getProductById(product.product, session)
+    const validatedProducts = []
+    for (const product of req.body.products || []) {
+        validatedProducts.push(
+            await ProductsModule.getProductById(product.product, session)
         )
-    )
+    }
 
     const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
 
@@ -115,11 +116,12 @@ module.exports.updateSalesOrder = async (req, res) => {
     }
 
     if (req.body.products) {
-        const validatedProducts = await Promise.all(
-            (req.body.products || []).map((product) =>
-                ProductsModule.getProductById(product.product, session)
+        const validatedProducts = []
+        for (const product of req.body.products || []) {
+            validatedProducts.push(
+                await ProductsModule.getProductById(product.product, session)
             )
-        )
+        }
 
         const invalidProduct = validatedProducts.find((p) => p[0] !== 200)
 
