@@ -7,7 +7,8 @@
         "prd:build": "docker compose -f docker-compose.prd.yml up --build --remove-orphans",
         "test": "docker exec -it desktop-ims-app sh -c \"./start-test.sh\"",
         "lint": "docker exec -it desktop-ims-app npm run lint",
-        "migrate": "docker exec -it desktop-ims-app npm run migrate"
+        "migrate": "docker exec -it desktop-ims-app npm run migrate",
+        "populate": "docker exec desktop-ims-app npm run populate --"
     },
     "devDependencies": {
         "husky": "^9.1.7"

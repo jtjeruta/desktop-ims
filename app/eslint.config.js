@@ -30,6 +30,7 @@ module.exports = [
             'lib/**/*.js',
             'tests/**/*.js',
             'migrations/**/*.js',
+            'scripts/**/*.js',
             'instrumentation.js',
         ],
         languageOptions: {
