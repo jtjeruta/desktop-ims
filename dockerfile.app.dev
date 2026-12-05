@@ -1,0 +1,6 @@
+FROM node:26-bookworm
+
+COPY app /opt/desktop-ims-app/
+WORKDIR /opt/desktop-ims-app/
+
+CMD [ "bash", "start-dev.sh" ]

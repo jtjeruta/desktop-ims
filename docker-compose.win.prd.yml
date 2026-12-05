@@ -1,67 +1,40 @@
 version: '3.8'
 
 services:
-    frontend:
-        image: jtjeruta/ims-frontend:latest
-        container_name: ims-frontend
+    app:
+        image: jtjeruta/ims-app:latest
+        container_name: ims-app
+        env_file:
+            - path: .env
+              required: false
+        environment:
+            DATABASE_URL: postgres://ims:ims@postgres:5432/ims
         ports:
             - '3000:3000'
         networks:
             - desktop-ims
         restart: 'always'
-
-    server:
-        image: jtjeruta/ims-server:latest
-        container_name: ims-server
-        environment:
-            NODE_ENV: production
-        ports:
-            - '4000:4000'
-        networks:
-            - desktop-ims
         depends_on:
-            - mongo1
-        restart: 'always'
+            postgres:
+                condition: service_healthy
 
-    mongo1:
-        image: mongo:5.0
-        container_name: mongo1
-        command:
-            ['--replSet', 'my-replica-set', '--bind_ip_all', '--port', '30001']
-        volumes:
-            - ./data/mongo-1:/data/db
+    postgres:
+        image: postgres:16
+        container_name: desktop-ims-postgres
+        environment:
+            POSTGRES_USER: ims
+            POSTGRES_PASSWORD: ims
+            POSTGRES_DB: ims
         ports:
-            - 30001:30001
+            - '5432:5432'
+        volumes:
+            - ./data/postgres:/var/lib/postgresql/data
+            - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
         healthcheck:
-            test: test $$(echo "rs.initiate({_id:'my-replica-set',members:[{_id:0,host:\"mongo1:30001\"},{_id:1,host:\"mongo2:30002\"},{_id:2,host:\"mongo3:30003\"}]}).ok || rs.status().ok" | mongo --port 30001 --quiet) -eq 1
-            interval: 10s
-            start_period: 30s
-        restart: 'always'
-        networks:
-            - desktop-ims
-
-    mongo2:
-        image: mongo:5.0
-        container_name: mongo2
-        command:
-            ['--replSet', 'my-replica-set', '--bind_ip_all', '--port', '30002']
-        volumes:
-            - ./data/mongo-2:/data/db
-        ports:
-            - 30002:30002
-        restart: 'always'
-        networks:
-            - desktop-ims
-
-    mongo3:
-        image: mongo:5.0
-        container_name: mongo3
-        command:
-            ['--replSet', 'my-replica-set', '--bind_ip_all', '--port', '30003']
-        volumes:
-            - ./data/mongo-3:/data/db
-        ports:
-            - 30003:30003
+            test: ['CMD-SHELL', 'pg_isready -U ims -d ims']
+            interval: 5s
+            timeout: 5s
+            retries: 10
         restart: 'always'
         networks:
             - desktop-ims
@@ -77,8 +50,4 @@ services:
 networks:
     desktop-ims:
         name: desktop-ims
-        external: false
-
-volumes:
-    data:
         external: false
