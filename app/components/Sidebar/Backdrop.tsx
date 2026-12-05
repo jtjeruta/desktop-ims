@@ -10,7 +10,7 @@ const Backdrop = () => {
     return (
         <div
             className={clsx([
-                'absolute inset-0 z-10 bg-black bg-opacity-50 transition-all duration-700',
+                'absolute inset-0 z-10 bg-slate-900/30 transition-all duration-700',
                 AuthContext.user?.role === 'admin'
                     ? AppContext.sidebarOpen
                         ? 'opacity-100 md:opacity-0 md:pointer-events-none'

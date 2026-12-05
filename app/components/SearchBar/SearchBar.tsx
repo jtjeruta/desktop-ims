@@ -27,7 +27,7 @@ const SearchBar: FC<Props> = (props) => {
                 type="text"
                 id="voice-search"
                 className={clsx(
-                    'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full pl-10 p-1 outline-none',
+                    'bg-white border border-[#ece7df] text-gray-900 text-sm rounded-lg block w-full pl-10 p-1 outline-none',
                     props.inputClass
                 )}
                 placeholder={props.placeholder || 'Search...'}

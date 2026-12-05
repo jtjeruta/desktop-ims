@@ -124,7 +124,7 @@ const WarehouseStockPageContent = () => {
                             format: (row) => {
                                 const product = row as WarehouseProduct
                                 return (
-                                    <span className="hover:text-teal-600 cursor-pointer">
+                                    <span className="hover:text-[#c45c26] cursor-pointer">
                                         <Link
                                             href={`/inventory/${product.source.id}`}
                                         >

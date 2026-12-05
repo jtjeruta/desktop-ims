@@ -40,7 +40,7 @@ const ConnectPage = () => {
                 <p>
                     Or you can use this link:{' '}
                     <a
-                        className="text-blue-400"
+                        className="text-[#c45c26]"
                         target="_blank"
                         rel="noreferrer"
                         href={appUrl}

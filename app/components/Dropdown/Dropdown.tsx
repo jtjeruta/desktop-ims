@@ -33,11 +33,15 @@ const Dropdown: FC<Props> = (props) => {
 
     return (
         <Wrapper>
-            <Button color="secondary" onClick={() => setOpen((prev) => !prev)}>
+            <Button
+                color="secondary"
+                className="!rounded-lg !border !border-[#ece7df] !bg-white !text-slate-700 hover:!bg-[#f6f5f2]"
+                onClick={() => setOpen((prev) => !prev)}
+            >
                 <FaCog />
             </Button>
             <div className={clsx('popup-wrapper', open && 'open')}>
-                <div className="bg-white border rounded p-3">
+                <div className="rounded-lg border border-[#ece7df] bg-white p-3 shadow-sm">
                     {props.children}
                 </div>
             </div>

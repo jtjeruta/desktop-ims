@@ -14,7 +14,7 @@ services:
         volumes:
             - ./app:/opt/desktop-ims-app/
         ports:
-            - '3002:3000'
+            - '3000:3000'
         networks:
             - desktop-ims
         depends_on:

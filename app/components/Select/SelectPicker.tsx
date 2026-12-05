@@ -55,6 +55,17 @@ const SelectPicker: FC<Props> = (props) => {
                 openMenuOnFocus
                 autoFocus={props.autoFocus}
                 styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
+                theme={(theme) => ({
+                    ...theme,
+                    colors: {
+                        ...theme.colors,
+                        primary: '#c45c26',
+                        primary25: '#f6e6d8',
+                        primary50: '#f6e6d8',
+                        neutral20: '#ece7df',
+                        neutral30: '#ece7df',
+                    },
+                })}
             />
             {props.error ? (
                 <small className="text-red-500">{props.error}</small>

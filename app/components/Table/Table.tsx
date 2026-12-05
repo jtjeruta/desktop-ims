@@ -150,7 +150,7 @@ const Table: FC<Props> = (props) => {
                                 />
                             ))
                         ) : (
-                            <tr className="bg-white border-b">
+                            <tr className="bg-white">
                                 <td
                                     className="px-6 py-3 border-b border-gray-200 whitespace-nowrap"
                                     colSpan={props.columns.length}
@@ -189,7 +189,7 @@ type TableRow = {
 
 const TableRow: FC<TableRow> = (props) => {
     return (
-        <tr className="bg-white border-b">
+        <tr className="bg-white">
             {props.columns.map((col) => (
                 <td
                     key={col.title}

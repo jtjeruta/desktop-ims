@@ -28,7 +28,7 @@ const Wrapper = styled.div`
 
         .popup-card {
             background-color: #fff;
-            border: 1px solid rgb(37, 99, 235);
+            border: 1px solid #ece7df;
             border-radius: 0.25rem;
         }
     }
@@ -113,9 +113,9 @@ const AutoCompleteField: FC<Props> = (props) => {
                                 <li
                                     key={option.value}
                                     className={clsx(
-                                        'p-2 border-gray-200 w-full text-sm hover:bg-gray-100 cursor-pointer',
-                                        index > 0 && 'border-t',
-                                        selectedIndex === index && 'bg-gray-100'
+                                        'p-2 w-full text-sm hover:bg-[#f6f5f2] cursor-pointer',
+                                        index > 0 && 'border-t border-[#ece7df]',
+                                        selectedIndex === index && 'bg-[#f6f5f2]'
                                     )}
                                     onClick={() => handleSelectOption(option)}
                                 >

@@ -95,7 +95,7 @@ const ReceivablesPageContent = () => {
                                 const receivable = row as Receivable
                                 return (
                                     <div
-                                        className="hover:text-teal-600 cursor-pointer"
+                                        className="hover:text-[#c45c26] cursor-pointer"
                                         onClick={handleOpenReceivableDialog(
                                             receivable
                                         )}

@@ -81,7 +81,7 @@ const PageContent: FC = () => {
                                 const user = row as User
                                 return (
                                     <div
-                                        className="hover:text-teal-600 cursor-pointer"
+                                        className="hover:text-[#c45c26] cursor-pointer"
                                         onClick={openUserDialog(user)}
                                     >
                                         {user.firstName} {user.lastName}
@@ -97,7 +97,7 @@ const PageContent: FC = () => {
                                 const user = row as User
                                 return (
                                     <div
-                                        className="hover:text-teal-600 cursor-pointer"
+                                        className="hover:text-[#c45c26] cursor-pointer"
                                         onClick={openUserDialog(user)}
                                     >
                                         {user.username}
@@ -113,7 +113,7 @@ const PageContent: FC = () => {
                                 const user = row as User
                                 return (
                                     <div
-                                        className="hover:text-teal-600 cursor-pointer"
+                                        className="hover:text-[#c45c26] cursor-pointer"
                                         onClick={openUserDialog(user)}
                                     >
                                         {user.email}

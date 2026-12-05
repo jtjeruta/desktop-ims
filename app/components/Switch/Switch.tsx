@@ -42,7 +42,7 @@ const Switch: FC<Props> = (props) => {
                 <div
                     className={clsx(
                         'block w-11 h-6 rounded-full',
-                        !props.toggled ? 'bg-slate-200' : 'bg-blue-500'
+                        !props.toggled ? 'bg-slate-200' : 'bg-[#c45c26]'
                     )}
                 ></div>
                 <div

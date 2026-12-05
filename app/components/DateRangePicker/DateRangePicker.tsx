@@ -25,6 +25,21 @@ const Root = styled.div`
             }
         }
     }
+
+    .react-datepicker {
+        border-color: #ece7df;
+    }
+
+    .react-datepicker__day--selected,
+    .react-datepicker__day--keyboard-selected {
+        background-color: #c45c26;
+        color: #fff;
+    }
+
+    .react-datepicker__day--selected:hover,
+    .react-datepicker__day--keyboard-selected:hover {
+        background-color: #c45c26;
+    }
 `
 const ranges = {
     Today: {

@@ -51,7 +51,7 @@ const OptionsButton: FC<Props> = (props) => {
             <div
                 onBlur={() => setOpen(false)}
                 className={clsx(
-                    'absolute rounded-lg shadow-lg select-none bg-white z-10 w-min',
+                    'absolute rounded-lg border border-[#ece7df] shadow-sm select-none bg-white z-10 w-min',
                     !open && 'opacity-0 pointer-events-none'
                 )}
                 tabIndex={-1}
@@ -63,7 +63,7 @@ const OptionsButton: FC<Props> = (props) => {
             >
                 <ul>
                     {props.options.map((option, i, arr) => {
-                        let className = 'px-4 hover:bg-gray-100 cursor-pointer '
+                        let className = 'px-4 hover:bg-[#f6f5f2] cursor-pointer '
 
                         if (i === 0 && arr.length === 1)
                             className += 'py-2 rounded-lg'

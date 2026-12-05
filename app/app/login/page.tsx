@@ -57,7 +57,7 @@ const Login = () => {
                                         name="password"
                                     />
                                     <Link href="/forgot-password">
-                                        <span className="hover:text-blue-400 cursor-pointer">
+                                        <span className="hover:text-[#c45c26] cursor-pointer">
                                             Forgot Password?
                                         </span>
                                     </Link>

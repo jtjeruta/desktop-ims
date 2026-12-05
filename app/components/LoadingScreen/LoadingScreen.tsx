@@ -20,7 +20,7 @@ const Container = styled.div`
         width: 15px;
         height: 15px;
         border-radius: 50%;
-        background-color: rgb(59, 130, 246);
+        background-color: #c45c26;
         transform-origin: 50%;
         animation: dribble 500ms alternate infinite ease;
     }
@@ -93,7 +93,7 @@ const LoadingScreen = () => {
             className={`bg-white fixed bottom-0 left-0 right-0 top-0 z-50 flex items-center justify-center status-${status}`}
         >
             <Container>
-                <h3 className="text-blue-500">NOW LOADING</h3>
+                <h3 className="text-[#c45c26]">NOW LOADING</h3>
             </Container>
         </Root>
     )

@@ -67,7 +67,7 @@ const ForgotPassword = () => {
                                     />
                                     <TextField label="Code" name="code" />
                                     <Link href="/login">
-                                        <span className="hover:text-blue-400 cursor-pointer">
+                                        <span className="hover:text-[#c45c26] cursor-pointer">
                                             Login using password instead?
                                         </span>
                                     </Link>

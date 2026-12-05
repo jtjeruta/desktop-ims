@@ -81,7 +81,7 @@ const VendorsPageContent = () => {
                                 const vendor = row as Vendor
                                 return (
                                     <div
-                                        className="hover:text-teal-600 cursor-pointer"
+                                        className="hover:text-[#c45c26] cursor-pointer"
                                         onClick={openVendorDialog(vendor)}
                                     >
                                         {vendor.name}

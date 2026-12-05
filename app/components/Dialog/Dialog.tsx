@@ -32,7 +32,7 @@ const Dialog: FC<Props> = (props) => {
         <div
             className={clsx(
                 'fixed text-gray-500 flex items-center justify-center',
-                'overflow-auto z-50 bg-black bg-opacity-50 left-0 right-0 top-0 bottom-0 transition-all',
+                'overflow-auto z-50 bg-slate-900/30 left-0 right-0 top-0 bottom-0 transition-all',
                 props.open ? 'opacity-100' : 'opacity-0 pointer-events-none'
             )}
             onClick={() => !props.disableOutsideClick && handleClose()}
@@ -52,12 +52,12 @@ const Dialog: FC<Props> = (props) => {
                         </button>
                     )}
                 </div>
-                <hr />
+                <div className="border-t border-[#ece7df]" />
                 <div className="p-3">{props.content}</div>
                 {(props.showCancelButton !== false ||
                     props.showSaveButton !== false) && (
                     <>
-                        <hr />
+                        <div className="border-t border-[#ece7df]" />
                         <div className="flex justify-end gap-3 p-3">
                             {props.showCancelButton !== false && (
                                 <Button

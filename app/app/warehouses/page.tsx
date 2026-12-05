@@ -106,7 +106,7 @@ const WarehousesPageContent = () => {
                                         ? `/warehouses/${warehouse.id}?q=${encodeURIComponent(search)}`
                                         : `/warehouses/${warehouse.id}`
                                 return (
-                                    <span className="hover:text-teal-600 cursor-pointer">
+                                    <span className="hover:text-[#c45c26] cursor-pointer">
                                         <Link href={href}>{warehouse.name}</Link>
                                     </span>
                                 )

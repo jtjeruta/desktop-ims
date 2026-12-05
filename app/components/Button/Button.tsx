@@ -25,19 +25,19 @@ const Button: FC<Props> = (props) => {
     const colors = {
         default: {
             primary:
-                'bg-blue-500 enabled:hover:bg-blue-700 disabled:bg-slate-400 text-white',
+                'bg-slate-900 enabled:hover:bg-slate-800 disabled:bg-slate-400 text-white',
             secondary:
                 'bg-slate-500 enabled:hover:bg-slate-700 disabled:bg-slate-400 text-white',
             light: 'bg-white enabled:hover:bg-slate-700 disabled:bg-slate-400 text-gray-500 enabled:hover:text-white',
         },
         link: {
-            primary: 'text-blue-600 disabled:text-slate-400',
+            primary: 'text-[#c45c26] disabled:text-slate-400',
             secondary: 'text-slate-600 disabled:text-slate-400',
             light: 'text-white disabled:text-slate-400',
         },
         outline: {
             primary:
-                'bg-blue-500 enabled:hover:bg-blue-700 disabled:bg-slate-400 text-white',
+                'border border-[#c45c26] text-[#c45c26] disabled:text-slate-400',
             secondary:
                 'text-slate-600 disabled:text-slate-400 border enabled:hover:bg-slate-100',
             light: 'bg-white enabled:hover:bg-slate-700 disabled:bg-slate-400 text-gray-500 enabled:hover:text-white',
